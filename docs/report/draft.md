@@ -1,6 +1,6 @@
 # Driver distraction detection with a camera: technical report (draft)
 
-Draft of 2026-11-17, with additions on 2026-11-20 and 2026-11-24. The AI wrote this draft from the result files of the repository.
+Draft of 2026-11-17, with additions on 2026-11-20, 2026-11-24, and 2026-11-25. The AI wrote this draft from the result files of the repository.
 The owner checks each section, rewrites it in the words of the team, and owns the final text (guideline sections 19 to 22).
 Each number comes from the result file that its section names. Each score is the value of the file times 100, with 2 decimals.
 "TBD" marks a part that waits for a result. `scripts/plot_figures.py` makes the figures in `results/figures/`.
@@ -10,6 +10,8 @@ A source outside the repository has an author and a year, for example (Touvron e
 
 ### 1.1 Background
 
+Road traffic crashes kill about 1.16 million people each year (World Health Organization 2026).
+A driver who uses a mobile phone has about 4 times the crash risk of a driver who does not (World Health Organization 2026).
 A driver who texts, calls, drinks, or turns to a passenger does not watch the road.
 A camera in the car can see these actions. A deep learning model can name the action in each camera image.
 Such a system can warn the driver while the distraction continues.
@@ -37,7 +39,7 @@ The project answers five research questions (`docs/PLAN.md` section 1):
 - RQ1: Does the public ViT-DD recipe reach its reported accuracy on drivers that the model did not see?
 - RQ2: How much accuracy does a small model lose, and how much speed does it gain on a laptop?
 - RQ3: Which training choices change the accuracy on new drivers?
-- RQ4: How does the model behave on own recordings and on changed images?
+- RQ4: How does the model behave on changed images?
 - RQ5: Is the best model of the test also the right model for the live application?
 
 ### 1.6 Scope
@@ -340,11 +342,22 @@ Section 3.6 gives the values of the final model. The other runs use the same val
 
 ### 5.5 Evaluation metrics
 
-- Accuracy: the share of images with the correct class.
-- Class-mean accuracy: the mean of the accuracy of each class.
-- Macro F1: the mean of the F1 scores of the 10 classes. Development compares models by this score.
-- Status scores: precision, recall, and F1 of "distracted" against "safe". The alert of the app uses the status.
-- Speed: processed frames per second on the laptop, one frame at a time.
+The model gives one class to each whole image. The application gives an alert from the status, safe or distracted.
+The metrics follow from these two facts.
+
+- Accuracy: the share of images with the correct class. The ViT-DD paper reports this score, so the replication (RQ1) needs it.
+- Class-mean accuracy: the mean of the accuracy of each class. The paper text and the public code define the accuracy in two ways, so the report gives both (`docs/PLAN.md` section 5).
+- Macro F1: the mean of the F1 scores of the 10 classes. The F1 of a class joins its precision and its recall.
+- Each class has the same weight in the macro F1, so one weak class lowers the score clearly. Development compares models by this score.
+- Confusion matrix: the count of images for each pair of true class and predicted class. It shows which classes the model mixes (section 7.3).
+- Status scores: precision, recall, and F1 of "distracted" against "safe". The alert of the application uses the status, not the class.
+  - A low status recall means missed distractions. A missed distraction gives no alert, and the alert is the purpose of the system.
+  - A low status precision means false alerts for a safe driver.
+- Scores of each test driver: the accuracy of each of the 8 test drivers, and a bootstrap interval over them. The test has few persons, so the mean alone hides the spread between persons (section 6.4).
+- Speed: processed frames per second on the laptop, one frame at a time. The smoothing of the application needs several results each second, so the target is 5 or more (decision P8).
+- Live scores on continuous video: false alarms per minute of safe driving, and the delay of an alert. The report does not measure them. The own recording is a demonstration only (decision D26).
+
+The task has no boxes and no masks. Thus detection and segmentation scores, for example mAP and IoU, do not apply.
 
 ### 5.6 Experimental procedure
 
@@ -467,16 +480,40 @@ Figure 4, `results/figures/e1_tradeoff.png`, shows the macro F1 against the CPU 
 - Gray images lower the validation macro F1 of B0 by 3.58 points (`results/development/b0_gray.md`).
 - For DeiT-III Small with all layers trained, the fall is 1.30 points or less (`results/development/e3_errors.md`). Thus the model uses color only a little.
 
-### 7.2 Overfitting and underfitting
+### 7.2 Overfitting, underfitting, and stability of training
 
-Source: `results/development/b0_fit.md`.
+Source: `results/development/b0_fit.md`, unless a line names another file. Figures 1 and 2 show the curves (section 6.2).
+
+Overfitting and underfitting:
 
 - B0 fits the training images almost fully. Its training accuracy is 10.30 to 13.45 points above its validation accuracy in epoch 19.
 - The validation macro F1 does not fall in the late epochs. In each fold, the mean of epochs 11 to 19 is higher than the mean of epochs 3 to 10.
 - Thus the curves show no classic overfit. The gap is a gap to new drivers.
 - An early stop by the lowest validation loss gives no reliable gain. Its difference of 0.90 points is smaller than the change between two epochs.
 - No model with ImageNet weights underfits. DeiT-III Small with random weights does not learn, a strong underfit.
-- The learning rate is small in epochs 15 to 19, and the B0 scores of these epochs are stable (`results/development/b0_fit.md`). Thus the B0 runs converge before the last epoch.
+
+Stability and convergence:
+
+- The validation accuracy jumps in some early epochs. In fold 2 of B0, it is 89.90 in epoch 7, 77.30 in epoch 8, and 89.21 in epoch 9.
+- In the same epochs, the training loss falls from 0.0199 to 0.0048 (`results/development/b0_f2/history.csv`). Thus the jump comes from the predictions on new drivers, not from a failure of the training.
+- The final recipe has such jumps too. In its fold 2, the validation accuracy is 90.51 in epoch 6 and 80.17 in epoch 7 (`results/development/e3_deit3_small_noflip_f2/history.csv`).
+- The learning rate is small in epochs 15 to 19, and the B0 scores of these epochs are stable. Thus the B0 runs converge before the last epoch.
+- The score of a run is the score of its last epoch (decision P12). Thus the early jumps do not change the scores of section 6.
+
+Gradients:
+
+- The runs do not record the size of the gradients. Thus the report cannot measure vanishing or exploding gradients directly.
+- No `history.csv` file in `results/` has an infinite loss or a loss that is not a number. Such a loss is a usual sign of exploding gradients.
+- The training code has no gradient clipping (`ddd/train.py`). Thus no limit on the gradients hides this sign.
+- Of all project runs, only DeiT-III Small with random weights does not learn (E2). The runs cannot show whether vanishing gradients cause this underfit.
+- The E2 checks tried the start values 0.000001, 0.0001, and 1 for the layer scales. A layer scale multiplies the output of each part of a block (section 3.3).
+- No DeiT-III Small check learned in 3 epochs. One check also lowered the learning rate to 0.00005 (`results/development/e2_checks.md`).
+- A probable cause in that file: a ViT has no built-in bias for images, so it needs more data and more training. The checks did not test this cause.
+
+Sensitivity to the learning rate and class balance:
+
+- All three learning rates of E4 fit the training images to a training accuracy of 99.92 or more (`results/development/e4.md`).
+- But the validation scores differ. Thus the learning rate changes the score on new drivers, not the fit. Section 7.4 gives the values.
 - The classes are near balance (section 2.3). The training uses no class weights.
 
 ### 7.3 Error patterns
@@ -525,7 +562,7 @@ Each cause comes from `results/development/b0_errors.md`. The AI looked at no im
 
 - Accuracy against speed: DeiT-III Base and DeiT-III Small have equal F1, but DeiT-III Small is about 3 times faster on the CPU.
 - Macro F1 against status recall: with no flip, the macro F1 is higher, but more distracted images get the prediction "safe" on the folds (637 against 438).
-- Smoothing over frames: a longer window gives fewer false alarms but a later alert. Experiment E8 measures this on own video. TBD.
+- Smoothing over frames: a longer window gives fewer false alarms but a later alert. Experiment E8 did not run (decision D26).
 
 ### 7.8 Robustness
 
@@ -545,12 +582,12 @@ The status recall stays at 88.18 or more with each change. Figure 6, `results/fi
 
 - One dataset with 26 drivers, all in a few cars with the wheel on the left.
 - One seed for each run. The change between folds is larger than some differences between runs.
-- No own recordings yet. Thus the behavior in a car of the target users is not measured. TBD.
-- The app flips the frames for cars with the wheel on the right. Its effect on own recordings is not measured. TBD.
+- The own recording is a demonstration only, with no score (decision D26). Thus the behavior in a car of the target users is not measured.
+- The app flips the frames for cars with the wheel on the right. Its effect on the own recording is not measured.
 
 ## 8. Real-World Evaluation
 
-The own recordings and the user test are TBD. This section gives the parts that need no own recordings.
+The user test is TBD. One own recording shows the application in a parked car. The report gives no score of it (decision D26).
 
 ### 8.1 Target users and stakeholders
 
@@ -603,7 +640,7 @@ TBD. This section waits for the user test.
 - On the laptop, the model with the best validation score also reaches the speed target. Thus `best` and `live` are one model (decision D19).
 - DeiT-III Base has a mean macro F1 of 88.27, near that of DeiT-III Small. Its CPU speed is 5.89 frames per second, near the target of 5 (`results/development/e1.md`).
 - For a device slower than the laptop, MobileNetV3-Large processes 43.51 frames per second on the CPU. Its mean macro F1 is 9.13 points lower (79.21 against 88.34).
-- The behavior of the final model on own recordings is TBD (`docs/PLAN.md` section 9, step 4).
+- The own recording shows the use in a parked car. The report gives no score of it (decision D26).
 
 ## 9. Conclusion
 
@@ -634,4 +671,5 @@ Each source is free to read. An arXiv number opens at `https://arxiv.org/abs/<nu
 - Touvron, H., Cord, M., Sablayrolles, A., Synnaeve, G., and Jégou, H. (2021). Going deeper with Image Transformers. arXiv:2103.17239.
 - Touvron, H., Cord, M., and Jégou, H. (2022). DeiT III: Revenge of the ViT. arXiv:2204.07118.
 - Wightman, R. (n.d.). PyTorch Image Models (timm). GitHub repository. <https://github.com/huggingface/pytorch-image-models>.
+- World Health Organization (2026). Road traffic injuries. Fact sheet, dated 20 July 2026. <https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries>. The AI read it on 2026-11-25.
 - TBD: a source for the bootstrap method of section 6.4.

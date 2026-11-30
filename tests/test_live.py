@@ -71,3 +71,55 @@ def test_demo_run_gives_a_test_driver_the_final_model():
     split = {"folds": [{"val": ["p014"]}, {"val": ["p015"]}]}
     assert demo_run(split, "p015") == "runs/e3_deit3_small_noflip_f1"
     assert demo_run(split, "p002", "runs/final") == "runs/final"
+
+
+def test_recorder_follows_the_clock_between_two_toggles(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    from ddd.live import Recorder
+
+    frame = np.zeros((48, 64, 3), dtype=np.uint8)
+    with Recorder(tmp_path, fps=10.0) as rec:
+        rec.write(frame, 0.0)  # no file is open yet, so the recorder drops this frame
+        assert rec.toggle(frame, 0.0) is None
+        # A slow app: 3 frames in 1 second still give 1 second of video.
+        for t in (0.0, 0.5, 0.99):
+            rec.write(frame, t)
+        first = rec.toggle(frame, 1.0)
+        rec.toggle(frame, 1.0)
+        rec.write(frame, 1.0)
+    # The exit closes the second file. Two files in one second get two names.
+    files = sorted(tmp_path.glob("rec_*.mp4"))
+    assert len(files) == 2 and first in files
+    cap = cv2.VideoCapture(str(first))
+    assert int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) == 10
+    cap.release()
+
+
+def test_live_scores_count_false_alarms_and_alert_delays():
+    from ddd.metrics import live_scores
+
+    times = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    truth = ["c0", "c0", "c6", "c6", "c6", "c0", "c0", "c1", "c1", "c0"]
+    alerts = [0, 1, 0, 0, 1, 1, 0, 0, 0, 0]
+    s = live_scores(times, truth, alerts)
+    # The alert at second 1 starts in safe driving. The alert at second 4 goes on into second 5,
+    # but it started in the event, so it is no false alarm.
+    assert s["false_alarms"] == 1 and s["safe_minutes"] == pytest.approx(4 / 60)
+    assert s["events"] == 2 and s["missed_events"] == 1
+    assert s["alert_delays_seconds"] == [2.0]
+
+
+def test_label_edits_merge_and_end_at_the_video_end():
+    from ddd.live import label_rows, remove_label, set_label, true_class
+
+    s = set_label([], 0.0, "c0")
+    s = set_label(s, 10.0, "c1")
+    s = set_label(s, 10.0, "c2")  # a start at the same time is replaced
+    s = set_label(s, 15.0, "c2")  # the same class as the action before it adds no start
+    s = set_label(s, 20.0, "c0")
+    assert s == [(0.0, "c0"), (10.0, "c2"), (20.0, "c0")]
+    t = 1 / 14.843 * 149  # a frame time: the start goes down, so this frame gets the new class
+    assert true_class(set_label(s, t, "c6"), t) == "c6"
+    # Delete c2: c0 goes on from 0 to the end, as one action.
+    assert remove_label(s, 12.0) == [(0.0, "c0")]
+    assert label_rows(s, 30.0) == [(0.0, 10.0, "c0"), (10.0, 20.0, "c2"), (20.0, 30.0, "c0")]

@@ -100,6 +100,8 @@ python scripts/plot_figures.py
 python scripts/bootstrap_drivers.py results/final/final_deit3_small_noflip_test_drivers.csv results/replication/r1_vit_s42_test_drivers.csv
 python scripts/make_demo_video.py all --test
 python app/live.py --driver p002
+python scripts/label_video.py VIDEO.mp4
+python scripts/score_own.py runs/live_logs/LOG.csv
 ```
 
 - `make_demo_video.py` makes a video of each development driver in `data/demo/`, with the classes c0 to c9 in order.
@@ -111,6 +113,9 @@ python app/live.py --driver p002
 - `app/live.py` runs the live application on a camera number, a video file, or an image file. Press q to stop.
 - `app/live.py` reads `runs/final_deit3_small_noflip/` by default. Copy `config.json` and `last.pt` of that run from Drive.
 - `app/live.py` writes a log to `runs/live_logs/`. The alert time of a video uses the position in the file.
+- `label_video.py` plays a recording and writes `<video name>_labels.csv`. Number keys set the class at a frame.
+- `score_own.py` scores a log of `app/live.py` with the column `true`. It writes `runs/own_scores/<log name>.json`, for a check only (decision D26).
+- Press r in `app/live.py` to start and stop a recording of the camera. The files go to `--record-dir`, by default `data/own/`.
 - In a right-hand-drive car, run `app/live.py` with `--mirror` (decision D21). `docs/recording/GUIDE.md` gives the camera position.
 
 - `make_split.py` reads the public ViT-DD lists in `data/external/vitdd/annotations/SFDDD/`.

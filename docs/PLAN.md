@@ -52,6 +52,8 @@ The research questions are:
 | D22 | 2026-11-17 | A phone is the camera. For the live test, the phone is a webcam of the laptop. | Choice of the owner among 3 options. |
 | D23 | 2026-11-19 | The demo of the application can show the 8 test drivers with the final model. The demo is not a result for the report. | Choice of the owner among 3 options. The final model trained on all development drivers. The final scores were complete before this demo. |
 | D24 | 2026-11-24 | The lecturer approved the topic. The deadline is about the second or third week of December 2026. The exact date is TBD. | Answer of the owner. |
+| D25 | 2026-11-30 | The own recordings are one continuous recording. It covers the 10 classes. There are no short clips. | Statement of the owner. |
+| D26 | 2026-11-30 | The own recording shows the use of the application in a real car. The report gives no score of it. RQ4 then uses the changed images only. | Statement of the owner. |
 
 The owner also selected 9 distraction classes for DMD on 2026-11-13. This choice is void because of D1.
 
@@ -109,6 +111,9 @@ The owner can change each of these decisions.
 - Each person signs a consent form. The files stay private.
 - No person is in two parts of a split.
 - `docs/recording/` holds the guide, the consent form, and an example of the label file.
+- Decision D25: one continuous recording covers the 10 classes. There are no short clips.
+- Decision D26: the own recording is a demonstration of real use. The report gives no score of it.
+- `scripts/score_own.py` scores the log of `app/live.py` for a check only. Its output goes to `runs/own_scores/`, not to `results/`.
 
 ### 3.4 Classes
 
@@ -317,7 +322,7 @@ The guideline asks for a baseline and 2 more scenarios. The "Must" rows give a b
 | E6 | Does the emotion task help? | Second task. | R1 and R2 of Phase 1. No new run. | Void after decision D9. |
 | E4 | How sensitive is training to the learning rate? | Learning rate. | The default, one third of it, and 3 times it. | Next. |
 | E5 | How many drivers does training need? | Number of train drivers. | 4, 8, and 12 drivers. | Next. Done on 2026-11-20. See `results/development/e5.md`. |
-| E8 | Does smoothing help on video? | Smoothing window. | None. A majority vote. A moving mean. | Next. |
+| E8 | Does smoothing help on video? | Smoothing window. | None. A majority vote. A moving mean. | Void after decision D26. |
 | E7 | Which layers must train? | Trainable layers. | A linear head only. Attention layers only. All layers. | Last. |
 
 Shared recipe of the development runs:
@@ -371,7 +376,7 @@ The owner approves the two models before Phase 3.
 Status on 2026-11-17: decision D19 selects one model for `best` and `live`. Thus step 1 of Phase 3 is one run.
 The config of that run is `configs/final_deit3_small_noflip.json`.
 On 2026-11-17, steps 1 and 2 of Phase 3 ran. See `results/final/scores.md`.
-On 2026-11-17, steps 5 and 6 ran on the laptop. See `results/final/robustness.md` and `results/final/cost.md`. Steps 4 and 7 are TBD.
+On 2026-11-17, steps 5 and 6 ran on the laptop. See `results/final/robustness.md` and `results/final/cost.md`. Step 4 is void after decision D26. Step 7 is TBD.
 
 ## 9. Phase 3: final evaluation
 
@@ -380,7 +385,7 @@ This phase is the second unlock of the test lock. It has no model selection.
 1. Train `best` and `live` on all 18 development drivers with the selected config.
 2. Score them on the 8 test drivers. Give all metrics of section 5.
 3. Void after decision D7.
-4. Score them on the own test persons, on the short clips and on the continuous video.
+4. Void after decision D26. The own recording is a demonstration with no score.
 5. Change the test images and score again: brightness, contrast, blur, noise, and a covered area. Use 3 strengths.
 6. Measure the cost: parameters, file size, memory, and speed on the laptop GPU and CPU.
 7. Compare `best` and `live`. Say which model fits the application, and why.

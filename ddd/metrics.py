@@ -55,3 +55,35 @@ def binary_scores(m):
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {"distracted_precision": float(precision), "distracted_recall": float(recall),
             "distracted_f1": float(f1)}
+
+
+def live_scores(times, truth, alerts, safe="c0"):
+    """Live scores of docs/PLAN.md section 5 on one continuous video, from the log of the app.
+    A false alarm is an alert that starts in a frame of safe driving. An event is one run of
+    frames with a distracted true class. Its delay is the time from its first frame to its first alert."""
+    t = np.asarray(times, dtype=np.float64)
+    is_safe = np.asarray([c == safe for c in truth])
+    on = np.asarray(alerts, dtype=bool)
+    dt = np.append(np.diff(t), 0.0)  # the time of each frame, up to the next frame
+    safe_minutes = float(dt[is_safe].sum() / 60)
+    starts = on & ~np.append(False, on[:-1])
+    false_alarms = int((starts & is_safe).sum())
+    delays, missed, i = [], 0, 0
+    while i < len(t):
+        if is_safe[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(t) and not is_safe[j]:
+            j += 1
+        hit = np.flatnonzero(on[i:j])
+        if len(hit):
+            delays.append(float(t[i + hit[0]] - t[i]))
+        else:
+            missed += 1
+        i = j
+    return {"safe_minutes": safe_minutes, "false_alarms": false_alarms,
+            "false_alarms_per_minute": false_alarms / safe_minutes if safe_minutes else None,
+            "events": len(delays) + missed, "missed_events": missed,
+            "mean_alert_delay_seconds": float(np.mean(delays)) if delays else None,
+            "alert_delays_seconds": delays}
