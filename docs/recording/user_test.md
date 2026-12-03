@@ -6,7 +6,8 @@ The test needs no car. No camera records the person.
 The guideline asks for the usability, the usefulness, the prediction interpretation, the workflow, the practical limitations, and the user satisfaction.
 The persons fill in the consent and the question form as a Google Form in Indonesian (decision D31).
 `user_test_form.gs` builds this Google Form. Its Indonesian text keeps the meaning of this file.
-The tester keeps the task form on paper.
+The tester fills in the task form on paper or in a copy of its Google Docs template.
+A second Google Doc shows a filled example. Both docs are in Indonesian, because the tester reads each task aloud.
 
 ## Rules
 

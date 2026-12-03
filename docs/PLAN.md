@@ -442,6 +442,7 @@ User test (decision D29):
 - All answers are real. No answer is made up.
 - Decision D30 allows persons who act as a fleet supervisor (guideline section 17). The test has 5 persons or more.
 - The persons fill in a Google Form in Indonesian (decision D31). The tester keeps the task form on paper.
+- On 2026-12-03, the task form became a Google Docs template in Indonesian, with a filled example. The tester can print a copy.
 
 ## 11. Phase 5: report
 
