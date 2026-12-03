@@ -56,6 +56,9 @@ The research questions are:
 | D26 | 2026-11-30 | The own recording shows the use of the application in a real car. The report gives no score of it. RQ4 then uses the changed images only. | Statement of the owner. |
 | D27 | 2026-11-30 | The application is a fleet monitor with a trip report. The target user is a fleet supervisor. See `docs/APP_OPTIONS.md`. | Choice of the owner among 5 options. The screen is a local web page with no new library. |
 | D28 | 2026-12-02 | The progress deck for the lecturer can show screenshots of the fleet monitor. They show StateFarm images and the own recording. The deck stays private and goes to the lecturer only. | Choice of the owner among 3 options. It is an exception to the rule on dataset images in public material. Each person in the own recording must agree. |
+| D29 | 2026-12-03 | The user test uses the fleet monitor on the demo videos. Each person acts as a fleet supervisor, not as a driver in a car. | Choice of the owner among 2 options. It fits decision D27 and the plan of the owner of 2026-11-24. `docs/recording/user_test.md` holds the forms. |
+| D30 | 2026-12-03 | Persons who act as a fleet supervisor are allowed in the user test. The test has 5 persons or more. | Statement of the owner. It answers the point of guideline section 17. |
+| D31 | 2026-12-03 | The persons fill in the consent and the question form as a Google Form in Indonesian. The tester keeps the task form on paper. | Choice of the owner among 3 languages and 2 scopes. `docs/recording/user_test_form.gs` builds the form. |
 
 The owner also selected 9 distraction classes for DMD on 2026-11-13. This choice is void because of D1.
 
@@ -378,7 +381,8 @@ The owner approves the two models before Phase 3.
 Status on 2026-11-17: decision D19 selects one model for `best` and `live`. Thus step 1 of Phase 3 is one run.
 The config of that run is `configs/final_deit3_small_noflip.json`.
 On 2026-11-17, steps 1 and 2 of Phase 3 ran. See `results/final/scores.md`.
-On 2026-11-17, steps 5 and 6 ran on the laptop. See `results/final/robustness.md` and `results/final/cost.md`. Step 4 is void after decision D26. Step 7 is TBD.
+On 2026-11-17, steps 5 and 6 ran on the laptop. See `results/final/robustness.md` and `results/final/cost.md`. Step 4 is void after decision D26.
+Step 7 needs no run, because decision D19 makes `best` and `live` one model. Report section 8.8 gives the reason.
 
 ## 9. Phase 3: final evaluation
 
@@ -429,13 +433,15 @@ Status on 2026-12-01: `app/fleet.py` is the fleet monitor of decision D27. A loc
 An open alert needs the button "Mark handled". The session file `alerts.csv` holds the response time of the supervisor.
 The trip report of each driver uses `ddd/fleet.py`. `tests/test_fleet.py` holds its test.
 
-User test:
+User test (decision D29):
 
-- Persons from the target group use the application in a parked car.
-- Each person does a fixed list of actions. A form records the result of each action.
+- Each person acts as a fleet supervisor and uses `app/fleet.py` with the demo videos on the laptop. No person sits in a car.
+- Each person does a fixed list of tasks. A form records the result of each task.
 - A short question form records how easy and how useful the application is.
+- The file `alerts.csv` of each trip gives the response time of the person to each alert.
 - All answers are real. No answer is made up.
-- If a direct user test is not possible, the owner asks the lecturer to approve a different method.
+- Decision D30 allows persons who act as a fleet supervisor (guideline section 17). The test has 5 persons or more.
+- The persons fill in a Google Form in Indonesian (decision D31). The tester keeps the task form on paper.
 
 ## 11. Phase 5: report
 
@@ -460,6 +466,12 @@ Rules for the report:
 
 Status on 2026-11-17: `docs/report/draft.md` holds a draft of sections 1 to 7, written by the AI from the result files.
 The owner checks and rewrites it. Sections 8 to 10 are TBD.
+Status on 2026-12-03: sections 1, 4, and 8 of the draft follow decisions D25 to D31. Section 9 has a draft. Sections 8.3, 8.4, and 10 are TBD.
+`scripts/check_numbers.py` lists each decimal number of the draft with no source file. On 2026-12-03, it listed a difference in section 7.4 that depends on the rounding. The line now gives the means.
+On 2026-12-03, the table of `docs/AI_LOG.md` has one row for each note. The cells marked `OWNER` are open.
+Decision D29 changed the forms of `docs/recording/user_test.md` to a fleet supervisor. Section 8.2 of the draft gives the method.
+Decision D31 adds a Google Form in Indonesian. `docs/recording/user_test_form.gs` builds it in the Google account of the owner.
+The owner made the form on 2026-12-03. Its public page has the 22 items of the script.
 `scripts/plot_figures.py` makes the figures in `results/figures/`. `scripts/bootstrap_drivers.py` gives the interval of section 5.
 
 ## 12. Schedule
@@ -534,8 +546,9 @@ runs/         run folders, not in git
 - Decision D24: the lecturer approved the new topic.
 - The answer of the lecturer about the StateFarm rules is open.
 - The exact deadline and the report language are TBD.
-- The number of persons for the own recordings and the user test is TBD.
-- Plan of the owner on 2026-11-24, not final: the persons of the user test try the application on the test data. They do not record in a car.
+- The number of persons for the own recordings is TBD.
+- Decision D29 makes the plan of the owner of 2026-11-24 final: the persons of the user test use the fleet monitor on the demo videos.
+- Decision D30 allows persons who act as a fleet supervisor. The user test has 5 persons or more.
 - Plan of the owner on 2026-11-24, not final: the team members record the own videos. The application reads them as an extra input.
 - Point for this plan: decision D23 says that the demo is not a result for the report. The answers of the user test are a result for report section 8.
 - Decision P3 counts "talking to passenger" as distracted. The owner can change this.

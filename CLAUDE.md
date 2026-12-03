@@ -100,6 +100,7 @@ python app/live.py VIDEO.mp4 --no-show
 python scripts/make_demo_video.py all
 python scripts/plot_figures.py
 python scripts/bootstrap_drivers.py results/final/final_deit3_small_noflip_test_drivers.csv results/replication/r1_vit_s42_test_drivers.csv
+python scripts/check_numbers.py docs/report/draft.md
 python scripts/make_demo_video.py all --test
 python app/live.py --driver p002
 python scripts/label_video.py VIDEO.mp4
@@ -143,6 +144,8 @@ python scripts/score_own.py runs/live_logs/LOG.csv
 - `evaluate_changes.py` scores a run on changed test images, for step 5 of PLAN section 9. Each call opens the test lock one time.
 - `plot_figures.py` makes the report figures in `results/figures/` from the result files.
 - `bootstrap_drivers.py` reads saved driver tables only. It does not open the test lock.
+- `check_numbers.py` lists each decimal number of the report that no result file holds. Check each listed number by hand.
+- A listed number can be a difference of two saved values, a value of a `history.csv` file, or an outside source.
 - The options `--epochs`, `--max-steps`, and `--batch-size` of `train.py` are for speed measurements only.
 - Code that reads the test drivers calls `ddd.splits.drivers` with `unlock_test=True` and a reason.
 

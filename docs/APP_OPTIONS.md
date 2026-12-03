@@ -104,5 +104,5 @@ The AI recommends the local web dashboard. The OpenCV grid has no good place for
 - Speed with many sources is TBD. One source runs at 18.52 FPS on the laptop CPU (`results/final/speed_laptop.json`).
 - With 8 sources, each driver gets a part of that speed. A batch of frames or the laptop GPU can help. Measure it before a claim.
 - The demo runs on one laptop. A real fleet sends data over a network. This is a limit for report section 8.
-- The user test changes. The persons act as a supervisor, not as a driver. `docs/recording/user_test.md` needs an update.
+- Decision D29 changed the user test. The persons act as a supervisor, not as a driver. See `docs/recording/user_test.md`.
 - A change of the target user changes report sections 1 and 8. The owner decides it.

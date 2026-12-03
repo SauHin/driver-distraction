@@ -1,6 +1,6 @@
 # Driver distraction detection with a camera: technical report (draft)
 
-Draft of 2026-11-17, with additions on 2026-11-20, 2026-11-24, and 2026-11-25. The AI wrote this draft from the result files of the repository.
+Draft of 2026-11-17, with additions on 2026-11-20, 2026-11-24, 2026-11-25, and 2026-12-03. The AI wrote this draft from the result files of the repository.
 The owner checks each section, rewrites it in the words of the team, and owns the final text (guideline sections 19 to 22).
 Each number comes from the result file that its section names. Each score is the value of the file times 100, with 2 decimals.
 "TBD" marks a part that waits for a result. `scripts/plot_figures.py` makes the figures in `results/figures/`.
@@ -14,7 +14,7 @@ Road traffic crashes kill about 1.16 million people each year (World Health Orga
 A driver who uses a mobile phone has about 4 times the crash risk of a driver who does not (World Health Organization 2026).
 A driver who texts, calls, drinks, or turns to a passenger does not watch the road.
 A camera in the car can see these actions. A deep learning model can name the action in each camera image.
-Such a system can warn the driver while the distraction continues.
+Such a system can report the distraction while it continues, to the driver or to a fleet supervisor.
 
 ### 1.2 Real-world problem
 
@@ -23,9 +23,12 @@ The system must work for persons that it did not see in training. A model that o
 
 ### 1.3 Target users and stakeholders
 
-- Drivers who want a warning at the moment their attention leaves the road.
-- Fleet operators and driving schools that want a record of distraction.
-- Researchers who compare driver monitoring models.
+The target user is a fleet supervisor (decision D27).
+
+- Target user: a supervisor of a fleet, for example of a bus operator, a logistics company, or a driving school. The supervisor watches many drivers on one screen.
+- The drivers of the fleet. They do not use the application, but the camera watches them. Thus their consent and their privacy matter (section 8.6).
+- The fleet company. It wants fewer crashes and a record of each distraction.
+- Passengers and other road users. A distracted driver puts them at risk.
 
 ### 1.4 Problem statement
 
@@ -46,12 +49,12 @@ The project answers five research questions (`docs/PLAN.md` section 1):
 
 - One dataset: StateFarm Distracted Driver Detection.
 - One RGB camera at the side of the driver. No depth, infrared, or face input.
-- A desktop program on a laptop. It is a demonstration, not a safety system for the road.
+- A fleet monitor as a local web page, and a desktop program for one camera. Both run on a laptop. They are a demonstration, not a safety system for the road.
 - Tests in a parked car only.
 
 ### 1.7 Proposed solution and why deep learning
 
-The proposed solution is an image classifier with a live application on a laptop. Section 4 gives the design.
+The proposed solution is an image classifier with a fleet monitor on a laptop. Section 4 gives the design.
 
 - The 10 classes differ in small details: the hand that holds a phone, a cup at the mouth, or a head turned to the side.
 - These details change with each person, car, and light. Thus rules written by hand need a separate description for each case.
@@ -61,10 +64,14 @@ The proposed solution is an image classifier with a live application on a laptop
 
 ### 1.8 Usage scenario
 
-- A camera sits at the passenger side of the car. It sees the driver from the side, as the StateFarm camera does (`docs/recording/GUIDE.md`).
-- A laptop in the car runs the application. The application shows the status and the class of each frame.
-- If the distracted status lasts 2.0 seconds, the application gives an alert (decision P18).
-- The application also reads a video file or an image file, for a demonstration or a review of a recording.
+- Each car of the fleet has a camera at the passenger side. It sees the driver from the side, as the StateFarm camera does (`docs/recording/GUIDE.md`).
+- A fleet supervisor in an office watches all drivers on one screen, the video wall of the fleet monitor.
+- If the distracted status of a driver lasts 2.0 seconds, the tile of that driver turns red, and an alert opens (decision P18).
+- The alert stays open until the supervisor presses "Mark handled". The log keeps the response time of the supervisor.
+- After a trip, the supervisor opens the trip report of a driver: a timeline of the classes, the time of each class, and each alert with a frame.
+- In the demonstration, the cameras are video files on the laptop: the 8 test drivers of StateFarm and one own recording (decisions D23 and D26).
+- A real fleet needs a link from each car to the office. The project did not build this link (section 8.5).
+- The desktop program `app/live.py` shows one camera in a window. The team used it with a phone camera in a parked car.
 - The project records persons in a parked car only. The application is a demonstration, not a safety system for the road.
 
 ## 2. Dataset and Data Preparation
@@ -246,46 +253,71 @@ Limits of the pretrained model:
 
 ### 4.1 System architecture
 
-The system has two parts:
+The system has three parts:
 
-- A training and evaluation part: the Python package `ddd`, scripts, and a Colab notebook that starts the scripts.
-- A live application: `app/live.py` on the laptop.
+- A training and evaluation part: the Python package `ddd`, the scripts in `scripts/`, and a Colab notebook that starts the scripts.
+- The fleet monitor `app/fleet.py`, the main application (decision D27). A local web page shows all drivers to a fleet supervisor.
+- The desktop program `app/live.py`. It shows one camera, one video, or one image in an OpenCV window.
 
 ```
-Training (Colab L4)                         Application (laptop)
-configs/*.json                              camera, video, or image
+Training and evaluation (Colab L4)          Fleet monitor (laptop)
+configs/*.json                              sources: demo videos, own video, camera, stream
    │                                           │
-scripts/train.py ── run folder ── last.pt ──► app/live.py
-   │   (config, history, metrics,              │  BGR to RGB, mirror (D21)
-   │    environment, checkpoint)               │  eval_transform
-scripts/evaluate.py (test lock)                │  DeiT-III Small
-   │                                           │  mean of 5 frames, alert
-results/*.json, *.csv, *.md                    screen and CSV log
+scripts/train.py ──► run folder ──► last.pt ──► app/fleet.py, one worker thread
+   │   (config, history, metrics,              │   one frame of each source, BGR to RGB, mirror (D21)
+   │    environment, checkpoint)               │   eval_transform, DeiT-III Small on one batch
+scripts/evaluate.py (test lock)                │   mean of 5 frames, alert after 2.0 s
+   │                                           │   logs and alert frames in runs/fleet/
+results/*.json, *.csv, *.md ── model panel ──► │
+                                               ▼
+                                 local web page on 127.0.0.1, in a browser
+                                 video wall, alerts, detail page, trip report
 ```
 
 ### 4.2 Application workflow
 
-1. Read a frame from a camera, a video file, or an image file.
-2. Turn the frame from BGR to RGB. In a car with the wheel on the right, flip it and swap the hand classes (decision D21).
-3. Prepare the frame with the steps of section 2.5. A test makes sure that the app and the evaluation give the same input.
-4. Run the model and turn its outputs into class scores with a softmax.
-5. Take the mean scores of the last 5 frames (decision P18).
-6. Show the class, the status, and the 10 class scores on the screen.
-7. Give an alert after 2.0 seconds of a distracted status (decision P18).
-8. Write each frame to a CSV log file.
+The supervisor uses the fleet monitor in these steps:
+
+1. The supervisor starts `app/fleet.py` and opens `http://127.0.0.1:8000` in a browser on the same laptop.
+2. The video wall shows a tile for each driver: the camera image, the status, the class, and the score of the class. A demo tile also shows the true class.
+3. A distracted status gives the tile an orange border. If the status lasts 2.0 seconds, the tile turns red, and an alert opens. If the sound is on, a short sound plays.
+4. The supervisor presses "Mark handled". The alert moves to the list of handled alerts. The file `alerts.csv` keeps the response time.
+5. A click on a tile opens the detail page: a large image, the 10 class scores live, and the trip report.
+6. The trip report shows a timeline of the classes, the time of each class, and each alert with the frame of its start.
+7. The button "Replay" starts all videos again as a new trip. Each trip has its own folder in `runs/fleet/`.
+
+In each step of time, the program does these steps (`app/fleet.py`):
+
+1. It reads one frame of each source. The alert time uses the clock for a camera or a stream, and the position in the file for a video.
+2. It turns each frame from BGR to RGB. For an own camera in a car with the wheel on the right, it flips the frame (decision D21).
+3. It prepares each frame with the steps of section 2.5. A test makes sure that the application and the evaluation give the same input.
+4. It runs the model on the frames of all sources as one batch. A softmax turns the outputs into class scores.
+5. After a flip, it swaps the scores of the left-hand and the right-hand classes (decision D21).
+6. For each driver, it takes the mean scores of the last 5 frames (decision P18). The class with the highest mean score is the class of the frame.
+7. Class `c0` gives the status "safe". The other classes give the status "distracted" (decision P3).
+8. If the status stays "distracted" for 2.0 seconds, it gives an alert (decision P18). It saves the frame of the start of the alert.
+9. It writes the result of each frame to the log of the driver. Then it waits for the rest of the frame time, 0.5 seconds by default.
+
+The desktop program `app/live.py` does the same steps for one source and shows the result in an OpenCV window.
+Its key r records the raw camera frames to `data/own/`, at 15 frames for each second of clock time. The own recording comes from this key.
 
 ### 4.3 Model integration
 
-- The app reads the config and the last checkpoint of a run folder. By default, it reads the final run.
-- The option `--mirror` serves cars with the wheel on the right. The options `--window` and `--alert-seconds` change the smoothing.
-- The option `--truth` shows the true class of a demo video. A demo video uses the fold model that did not train on its driver.
+- Both applications read `config.json` and `last.pt` of a run folder. By default, they read the final run `runs/final_deit3_small_noflip/`.
+- The fleet monitor loads each model one time. The sources with the same model share one batch.
+- A demo video of a test driver uses the final model (decision D23). A demo video of a development driver uses the fold model that did not train on that driver.
+- The model panel of the fleet monitor shows the model in use, its test scores, its cost, and the mean validation scores of each experiment.
+- The model panel reads the saved files in `results/` only (`model_summary` in `ddd/fleet.py`). Thus each score and each cost value of the panel comes from a result file.
+- The options `--window` and `--alert-seconds` change the smoothing. The option `--mirror` serves cars with the wheel on the right.
+- The option `--device` selects the CPU or the GPU. The option `--frame-seconds` sets the time between two frames of each source.
 
 ### 4.4 Development framework
 
 - PyTorch (Paszke et al. 2019) and torchvision for the training and the inference.
 - `timm` 1.0.31 for the models and the start weights (Wightman n.d.).
-- OpenCV for the camera, the video, and the screen of the app.
-- NumPy and Pillow for the data steps. Pytest for the tests.
+- OpenCV for the camera, the video, the window of `app/live.py`, and the JPEG images of the web page.
+- The web server of the Python standard library, and one page of HTML, CSS, and JavaScript. The fleet monitor needs no new library (decision D27).
+- NumPy and Pillow for the data steps. Matplotlib for the figures. Pytest for the tests.
 
 ### 4.5 Hardware and software environment
 
@@ -303,7 +335,15 @@ The Colab runtime used about 1.94 compute units per hour (`results/compute/first
 - Each run reads one config file. Its folder holds the config, the history of each epoch, the metrics, the GPU type, the library versions, and the git commit.
 - A queue script trains the runs one at a time and skips each complete run.
 - A short check cell runs at least every 30 minutes during a Colab job, because Colab can stop an idle runtime (decision D14).
-- The repository has 54 tests. They cover the split by driver, the test lock, the metrics, the training loop, and the app input.
+- The fleet monitor has one worker thread for the model and one web server for the page. A lock guards the shared state of the drivers.
+- The page asks the server for the state of all drivers about one time each second.
+- The server answers on 127.0.0.1 only. Thus the camera images do not leave the laptop.
+- A POST request needs the Origin header of the page itself. Thus another web site in the same browser cannot mark an alert as handled.
+- An own video plays at its real speed. The worker skips the frames between two steps of time.
+- The log of each driver has one row for each frame. A row holds the time, the class, the status, the alert, and the speed.
+- A row also holds the 10 class scores, and the true class of a labeled video.
+- The file `alerts.csv` of each trip holds the start, the mark, and the response time of each alert. The trip report comes from the log rows (`trip_report` in `ddd/fleet.py`).
+- On 2026-12-03, the repository has 61 tests, and all pass. They cover the split by driver, the test lock, the metrics, the training loop, the application input, the trip report, and the alert list.
 
 ## 5. Experimental Methodology
 
@@ -425,7 +465,8 @@ Source: `results/final/scores.md`. The test lock opened for this evaluation afte
 | Status F1. | 97.78. | 96.94. | No value. |
 
 - The accuracy of the 8 test drivers is from 79.87 (p050) to 97.02 (p041).
-- A bootstrap over the 8 test drivers gives a 95 percent interval of the accuracy (`results/final/bootstrap.json`).
+- A bootstrap over the 8 test drivers gives a 95 percent interval of the accuracy (Efron 1979). Source: `results/final/bootstrap.json`.
+- Each of 10,000 repeats draws 8 drivers with replacement and pools their images. The interval holds the middle 95 percent of the pooled accuracies.
 - The interval is 88.07 to 95.14 for the final model, and 86.79 to 92.38 for R1. The two intervals overlap.
 - Thus 8 test drivers do not show that the final model is better than R1 for all drivers.
 
@@ -537,7 +578,7 @@ Each cause comes from `results/development/b0_errors.md`. The AI looked at no im
 
 ### 7.4 Effect of the training scenarios
 
-- Model size (E1): the two DeiT-III models score 3.81 or more points above the best CNN, ResNet-50. DeiT-III Small equals DeiT-III Base with a quarter of the parameters.
+- Model size (E1): the two DeiT-III models score 88.34 and 88.27, and the best CNN, ResNet-50, scores 84.46. DeiT-III Small equals DeiT-III Base with a quarter of the parameters.
 - Start weights (E2): ImageNet weights are necessary. With random weights, MobileNetV3-Large loses 38.34 points, and DeiT-III Small does not learn.
 - Augmentation (E3): with no augmentation, the macro F1 is 6.57 points lower. The flip does not help: with no flip, the macro F1 is 1.04 points higher.
 - Learning rate (E4): the default value 0.0003 is best. Three times the default costs 4.94 points, and one third costs 2.59 points.
@@ -587,7 +628,7 @@ The status recall stays at 88.18 or more with each change. Figure 6, `results/fi
 
 ## 8. Real-World Evaluation
 
-The user test is TBD. One own recording shows the application in a parked car. The report gives no score of it (decision D26).
+The results of the user test are TBD. Section 8.2 gives its method. One own recording shows the application in a parked car. The report gives no score of it (decision D26).
 
 ### 8.1 Target users and stakeholders
 
@@ -595,7 +636,17 @@ Section 1.3 gives the target users and stakeholders.
 
 ### 8.2 Evaluation scenario
 
-TBD. The plan of the user test is not final (`docs/PLAN.md` section 16).
+The user test follows decision D29. `docs/recording/user_test.md` holds the plan and the forms.
+
+- Each person acts as a fleet supervisor. The person uses the fleet monitor on the laptop, with the demo videos of the 8 test drivers.
+- No person sits in a car, and no camera records the person. Each person gives consent in part 1 of a Google Form before the test.
+- The person does 7 tasks: the alerts, the status of a driver, an error of the model, the detail page, the trip report, the model panel, and a new trip.
+- The tester marks each task as done alone, done with help, or not done. The person says aloud what they see and think.
+- The file `alerts.csv` of each trip gives the response time of the person to each alert.
+- The Google Form is in Indonesian (decision D31). It has 9 statements with a mark from 1 to 5, and 4 short answers.
+- The statements cover the ease of use, the interpretation of the predictions, the workflow, the usefulness, and the satisfaction.
+- The test has 5 persons or more. Decision D30 allows persons who act as a fleet supervisor (guideline section 17).
+- The user test changes no smoothing value and no alert time (`docs/PLAN.md` section 4). The report gives no model score of the demo (decision D23).
 
 ### 8.3 User and practical feedback
 
@@ -607,7 +658,10 @@ TBD. This section waits for the user test.
 
 ### 8.5 Practical limitations
 
-- The application did not read a camera in a car yet.
+- The application read a phone camera in a parked car one time, for the own recording of 2026-11-25. The report gives no score of this recording (decision D26).
+- The fleet monitor runs all sources on one laptop. A real fleet needs a link from each car to the office, and the project did not build it.
+- The speed of the fleet monitor with many drivers is not measured as a result. Section 6.6 gives the speed for one frame at a time.
+- The demo videos show the classes in the same order and at the same times. Thus the alerts of the demo drivers start at about the same time.
 - The StateFarm cars have the wheel on the left. In a car with the wheel on the right, the application flips each frame (decision D21). The effect of the flip is not measured.
 - The application cuts a square from the middle of each frame. A frame that is wider than 4:3 loses more of its sides (`docs/recording/GUIDE.md`).
 - The smoothing window of 5 frames and the alert time of 2.0 seconds are first values with no data (decision P18).
@@ -616,11 +670,13 @@ TBD. This section waits for the user test.
 
 ### 8.6 Deployment considerations
 
-- Hardware: the final model needs no GPU. The laptop CPU processes 16.30 frames per second, above the target of 5 (`results/final/cost.md`).
+- Hardware: for one source, the final model needs no GPU. The laptop CPU processes 16.30 frames per second, above the target of 5 (`results/final/cost.md`).
 - Size: the weights are 82.76 MB. The peak GPU memory of the speed test is 95.74 MB.
 - Camera: the camera must see the driver from the passenger side, as in StateFarm. `docs/recording/GUIDE.md` gives the position.
 - Cars with the wheel on the right: the option `--mirror` flips each frame and swaps the hand classes (decision D21).
-- Privacy: the code of the application has no network part. The log holds the scores of each frame and no image.
+- Privacy of the network: the applications send no data to another computer. The fleet monitor serves its page on 127.0.0.1 only.
+- Privacy of the screen: the fleet monitor always shows the camera image of each driver (`docs/APP_OPTIONS.md`). Thus the supervisor sees each driver during the whole trip.
+- Privacy of the files: the log of each frame holds the scores and no image. The fleet monitor saves one frame at the start of each alert, for the trip report.
 - Consent: each recorded person signs a consent form (`docs/recording/consent_form.md`).
 - Data rules: the StateFarm rules limit the use of the data to the competition (`docs/LITERATURE.md`). A use of the model outside this course needs a check of these rules.
 - License: the model card of `timm` gives the Apache-2.0 license for the start weights of DeiT-III Small.
@@ -628,7 +684,10 @@ TBD. This section waits for the user test.
 
 ### 8.7 Scalability
 
-- Each car runs its own copy of the model on its own computer. Thus more cars add no load to a central server.
+- The demonstration runs the model for all drivers on one computer. Thus the load of this computer grows with the number of drivers.
+- The fleet monitor runs the frames of all drivers as one batch. Its speed with many drivers is TBD, because no result file holds it.
+- A second design runs one copy of the model in each car. Then each car sends only the status and the alerts, so more cars add little load to the office.
+- The project did not build or measure this second design.
 - Each epoch reads the training images one time. Thus the training time grows with the number of training images.
 - The final model trained in 1611.57 seconds of epoch time on the Colab L4, with 18 drivers (section 6.6).
 - More training drivers give a higher score. From 8 to 12 drivers, the mean validation macro F1 rises by 3.36 points (section 7.4).
@@ -644,11 +703,79 @@ TBD. This section waits for the user test.
 
 ## 9. Conclusion
 
-TBD. This section waits for section 8.
+This section answers the research questions of section 1.5. Each number comes from the section or the result file that it names.
+The results of the user test are TBD. Sections 9.4 and 9.6 get them after the test.
+
+### 9.1 Main findings
+
+- RQ1, the replication: yes. The standard ViT of the ViT-DD paper reaches an accuracy of 89.46 on the 8 test drivers. The paper gives 90.36.
+  - This is 0.90 points below the paper, so gate G1 passed (`results/replication/scores.md`).
+- RQ2, the model size: a small transformer loses no accuracy. DeiT-III Small has a mean validation macro F1 of 88.34, and DeiT-III Base 88.27.
+  - On the laptop CPU, DeiT-III Small processes 18.52 frames per second, and DeiT-III Base 5.89 (`results/development/e1.md`).
+  - The small CNN models are faster but less accurate. MobileNetV3-Large processes 43.51 frames per second, with a macro F1 of 79.21.
+- RQ3, the training choices: the start weights change the score most. Augmentation, the learning rate, and the number of drivers change it by several points (section 9.3).
+- RQ4, the changed images: brightness, contrast, blur, and noise change the test macro F1 by 1.66 points or less.
+  - A gray square over 30 percent of the image lowers the macro F1 to 47.24 (`results/final/robustness.md`).
+- RQ5, the best and the live model: one model is both. The model with the best validation score also reaches the speed target on the laptop CPU (decision D19).
+
+### 9.2 Best-performing approach
+
+- The final model is DeiT-III Small with ImageNet start weights, the paper augmentation with no flip, and the learning rate 0.0003. All layers train for 20 epochs.
+- On the 8 test drivers, it reaches an accuracy of 91.97, a macro F1 of 91.30, and a status F1 of 97.78 (`results/final/scores.md`).
+- Its test accuracy is above the 89.46 of R1, with about a quarter of the parameters of R1.
+- But the bootstrap intervals of the two models overlap: 88.07 to 95.14 against 86.79 to 92.38 (`results/final/bootstrap.json`).
+- Thus 8 test drivers do not show that the final model is better than R1 for all drivers.
+
+### 9.3 Experimental findings
+
+Each experiment changes one variable and runs on the 3 folds. No experiment reads the test drivers. Section 7.4 gives the details.
+
+| Experiment | Change | Effect on the mean validation macro F1 |
+|---|---|---|
+| E1. | Five architectures. | The two DeiT-III models score highest, 88.34 and 88.27. The best CNN, ResNet-50, scores 84.46. |
+| E2. | Random start weights. | DeiT-III Small does not learn. MobileNetV3-Large loses 38.34 points. |
+| E3. | No augmentation, or no flip. | No augmentation costs 6.57 points. With no flip, the score is 1.04 points higher. |
+| E4. | Learning rate 0.0001 or 0.0009. | The default 0.0003 is best. Three times the default costs 4.94 points, and one third costs 2.59 points. |
+| E5. | 4 or 8 training drivers. | From 4 to 8 drivers, the score rises by 9.46 points. From 8 to 12 drivers, it rises by 3.36 points. |
+
+- Each run with ImageNet weights reaches a training accuracy of 99.92 or more. Thus the gap to the validation score is a gap to new drivers (section 7.2).
+- More training drivers give a higher score, and the score does not reach a limit at 12 drivers (`results/development/e5.md`).
+
+### 9.4 Real-world suitability
+
+- Speed: the final model processes 16.30 frames per second on the laptop CPU and 62.59 on the GPU, one frame at a time (`results/final/cost.md`).
+- Both speeds are above the target of 5 frames per second (decision P8). Thus a laptop with no GPU can run the model for one camera.
+- Size: the model has 21,678,346 parameters and 82.76 MB of weights.
+- The status is more reliable than the class. The test status F1 is 97.78, and the macro F1 is 91.30.
+- The largest error is talking to a passenger with the prediction "safe driving". It gives 134 of the 163 distracted test images with a safe prediction.
+- The fleet monitor shows the use for a fleet supervisor on one laptop (section 4). It is a demonstration, not a safety system for the road.
+- The user test measures the usability and the usefulness for the supervisor. Its results are TBD (sections 8.3 and 8.4).
+- Thus the model fits the task in the conditions of StateFarm. A new car, a right-hand-drive car, and the night are not measured.
+
+### 9.5 Limitations
+
+- One dataset with 26 drivers. The test measures new persons in known cars with the wheel on the left (section 2.7).
+- The drivers acted the classes in daylight. The dataset has no night images and no infrared images.
+- Each run has one seed. Some differences between runs are smaller than the change between folds.
+- The own recording has no score (decision D26). Thus the effect of the mirror for a right-hand-drive car is not measured.
+- The smoothing window of 5 frames and the alert time of 2.0 seconds are first values with no data (decision P18).
+- The speed of the fleet monitor with many drivers is not measured. The project did not build a link from the cars to the office.
+- The persons of the user test act as fleet supervisors (decision D30).
+
+### 9.6 Future improvements
+
+- Collect the images of more drivers and of new cars. In E5, the score still rises from 8 to 12 drivers.
+- Record in right-hand-drive cars, at night, and with an infrared camera. Then measure the mirror of decision D21.
+- The probable cause of the largest error is the direction of the head (section 7.3). Thus give the model more information on the head.
+  - An example is a face crop as a second input, as ViT-DD does (Ma and Wang 2022).
+- Select the smoothing window and the alert time on labeled continuous videos of new persons, as the void experiment E8 planned.
+- Repeat the runs with more seeds, and record the size of the gradients (section 7.2).
+- Measure the fleet monitor with many drivers. Compare it with a design that runs the model in each car (section 8.7).
+- Use the answers of the user test for the next version of the fleet monitor, for example on the need for the camera image.
 
 ## 10. AI Usage Declaration
 
-TBD. The owner writes this section from `docs/AI_LOG.md`, with the cells marked `OWNER`.
+TBD. The owner writes this section from `docs/AI_LOG.md`: its summary for section 10 and the cells marked `OWNER`.
 
 ## References
 
@@ -656,6 +783,7 @@ The AI read each arXiv page on 2026-11-24 for the title, the authors, and the ye
 Each source is free to read. An arXiv number opens at `https://arxiv.org/abs/<number>`. The owner selects the final style of this list.
 
 - Dosovitskiy, A., et al. (2020). An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. arXiv:2010.11929. The page names the ICLR camera-ready version.
+- Efron, B. (1979). Bootstrap Methods: Another Look at the Jackknife. The Annals of Statistics, 7(1), 1-26. <https://doi.org/10.1214/aos/1176344552>. The AI took these details from a web search on 2026-12-03 and did not open the page.
 - Goyal, P., et al. (2017). Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour. arXiv:1706.02677.
 - He, K., Zhang, X., Ren, S., and Sun, J. (2015). Deep Residual Learning for Image Recognition. arXiv:1512.03385.
 - Hendrycks, D., and Gimpel, K. (2016). Gaussian Error Linear Units (GELUs). arXiv:1606.08415.
@@ -672,4 +800,3 @@ Each source is free to read. An arXiv number opens at `https://arxiv.org/abs/<nu
 - Touvron, H., Cord, M., and Jégou, H. (2022). DeiT III: Revenge of the ViT. arXiv:2204.07118.
 - Wightman, R. (n.d.). PyTorch Image Models (timm). GitHub repository. <https://github.com/huggingface/pytorch-image-models>.
 - World Health Organization (2026). Road traffic injuries. Fact sheet, dated 20 July 2026. <https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries>. The AI read it on 2026-11-25.
-- TBD: a source for the bootstrap method of section 6.4.
