@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fleet",
+      "runtimeExecutable": ".venv/Scripts/python",
+      "runtimeArgs": [
+        "-u",
+        "app/fleet.py",
+        "own=data/own/rec_20261125T155330_realtime.mp4",
+        "--mirror",
+        "--port",
+        "8765"
+      ],
+      "port": 8765,
+      "autoPort": false
+    }
+  ]
+}

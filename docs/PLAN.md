@@ -54,6 +54,8 @@ The research questions are:
 | D24 | 2026-11-24 | The lecturer approved the topic. The deadline is about the second or third week of December 2026. The exact date is TBD. | Answer of the owner. |
 | D25 | 2026-11-30 | The own recordings are one continuous recording. It covers the 10 classes. There are no short clips. | Statement of the owner. |
 | D26 | 2026-11-30 | The own recording shows the use of the application in a real car. The report gives no score of it. RQ4 then uses the changed images only. | Statement of the owner. |
+| D27 | 2026-11-30 | The application is a fleet monitor with a trip report. The target user is a fleet supervisor. See `docs/APP_OPTIONS.md`. | Choice of the owner among 5 options. The screen is a local web page with no new library. |
+| D28 | 2026-12-02 | The progress deck for the lecturer can show screenshots of the fleet monitor. They show StateFarm images and the own recording. The deck stays private and goes to the lecturer only. | Choice of the owner among 3 options. It is an exception to the rule on dataset images in public material. Each person in the own recording must agree. |
 
 The owner also selected 9 distraction classes for DMD on 2026-11-13. This choice is void because of D1.
 
@@ -423,6 +425,9 @@ With `--test`, the script makes the videos of the 8 test drivers (decision D23).
 A demo video of a development driver uses the fold model that did not train on that driver. A test driver uses the final model.
 `app/live.py --driver` selects a demo video. Each frame stays 0.5 seconds on the screen. The space key pauses the video.
 The demo is not a result for the report.
+Status on 2026-12-01: `app/fleet.py` is the fleet monitor of decision D27. A local web page in style B shows a video wall.
+An open alert needs the button "Mark handled". The session file `alerts.csv` holds the response time of the supervisor.
+The trip report of each driver uses `ddd/fleet.py`. `tests/test_fleet.py` holds its test.
 
 User test:
 
@@ -535,4 +540,5 @@ runs/         run folders, not in git
 - Point for this plan: decision D23 says that the demo is not a result for the report. The answers of the user test are a result for report section 8.
 - Decision P3 counts "talking to passenger" as distracted. The owner can change this.
 - Decision P7 selects a desktop program. The owner can ask for a web page.
+- Decision D27 selects a fleet monitor with a trip report on a local web page. `app/live.py` of P7 stays for one driver.
 - Decision P8 sets the speed target. The owner can change the number.

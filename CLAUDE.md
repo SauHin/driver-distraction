@@ -94,6 +94,8 @@ python scripts/score_gray.py "G:/My Drive/driver-distraction/runs" b0
 python scripts/measure_speed.py configs/e1_deit3_small.json configs/e1_resnet50.json
 python scripts/record_speed.py runs/RUN_NAME --key laptop
 python app/live.py 0
+python app/fleet.py
+python app/fleet.py own=data/own/rec_20261125T155330_realtime.mp4 --mirror
 python app/live.py VIDEO.mp4 --no-show
 python scripts/make_demo_video.py all
 python scripts/plot_figures.py
@@ -111,6 +113,14 @@ python scripts/score_own.py runs/live_logs/LOG.csv
 - Press space to pause a video. The option `--frame-seconds` changes the time of each frame.
 
 - `app/live.py` runs the live application on a camera number, a video file, or an image file. Press q to stop.
+- `app/fleet.py` is the fleet monitor of decision D27. Open http://127.0.0.1:8000 in a browser. Press ctrl+c to stop.
+- With no source, `app/fleet.py` plays the demo videos of the 8 test drivers. It writes a log of each driver to `runs/fleet/`.
+- Each source of `app/fleet.py` adds a driver after the 8 test drivers. `NAME=SOURCE` gives a short name. `--no-demo` drops the test drivers.
+- An own video plays at its real speed. Its `_labels.csv` gives the true class on the tile. Use `--mirror` for the own car (decision D21).
+- The button "Replay" starts all videos again as a new trip. Each trip has its own folder in `runs/fleet/`.
+- The button "Model info" of `app/fleet.py` shows the model in use and all experiments. It reads the files in `results/` only.
+- A click on a tile opens the detail page: the class scores live and the trip report.
+- An alert stays open until the supervisor presses "Mark handled". `alerts.csv` of the session holds the response time of each alert.
 - `app/live.py` reads `runs/final_deit3_small_noflip/` by default. Copy `config.json` and `last.pt` of that run from Drive.
 - `app/live.py` writes a log to `runs/live_logs/`. The alert time of a video uses the position in the file.
 - `label_video.py` plays a recording and writes `<video name>_labels.csv`. Number keys set the class at a frame.
