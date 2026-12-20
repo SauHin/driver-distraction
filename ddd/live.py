@@ -48,6 +48,18 @@ def class_scores(model, x, device):
     return torch.softmax(model(x.unsqueeze(0).to(device)), 1)[0].cpu().numpy()
 
 
+def score_image(data, model, tf, device, mirror=False):
+    """The class scores of an encoded image (JPEG or PNG bytes), for the page "Try the model".
+    None if the bytes are not an image. With `mirror`, the scores of the hand classes change places."""
+    import cv2  # only the app needs OpenCV
+
+    frame = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if frame is None:
+        return None
+    p = class_scores(model, prepare(frame, tf, mirror), device)
+    return p[HAND_SWAP] if mirror else p
+
+
 class Smoother:
     """The mean class scores of the last `window` frames. The alert starts when the smoothed
     status stays "distracted" for `alert_seconds`."""

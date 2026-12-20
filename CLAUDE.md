@@ -115,6 +115,9 @@ python scripts/score_own.py runs/live_logs/LOG.csv
 
 - `app/live.py` runs the live application on a camera number, a video file, or an image file. Press q to stop.
 - `app/fleet.py` is the fleet monitor of decision D27. Open http://127.0.0.1:8000 in a browser. Press ctrl+c to stop.
+- A tour of 6 steps in English and Indonesian opens on the monitor before the first trip (decision D46). The button "?" opens it again.
+- The last step of the tour, or the button "Start", starts the first trip. Before it, no video plays. "Try the model" is at `/try`.
+- "Try the model" scores the camera of the browser or a photo with the final model. It saves no image (decision P27).
 - With no source, `app/fleet.py` plays the demo videos of the 8 test drivers. It writes a log of each driver to `runs/fleet/`.
 - Each source of `app/fleet.py` adds a driver after the 8 test drivers. `NAME=SOURCE` gives a short name. `--no-demo` drops the test drivers.
 - An own video plays at its real speed. Its `_labels.csv` gives the true class on the tile. Use `--mirror` for the own car (decision D21).

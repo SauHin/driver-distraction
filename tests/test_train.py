@@ -13,7 +13,7 @@ from timm.data.constants import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD  # n
 from ddd.data import eval_transform  # noqa: E402
 from ddd.development import gray_scores  # noqa: E402
 from ddd.evaluate import evaluate_run  # noqa: E402
-from ddd.metrics import binary_scores, bootstrap_accuracy, class_scores, confusion, scores  # noqa: E402
+from ddd.metrics import binary_scores, bootstrap_accuracy, class_scores, confusion, paired_bootstrap_difference, scores  # noqa: E402
 from ddd.models import create, load_weights, set_trainable  # noqa: E402
 from ddd.train import optimizer, pending_runs, run  # noqa: E402
 
@@ -233,6 +233,16 @@ def test_bootstrap_accuracy_over_drivers():
     assert lo == pytest.approx(0.8) and hi == pytest.approx(0.8)
     lo, hi = bootstrap_accuracy([0.5, 1.0], [100, 100], reps=2000)
     assert 0.5 <= lo < 0.75 < hi <= 1.0
+
+
+def test_paired_bootstrap_difference():
+    # A is 0.1 better on each driver: every draw gives the same difference.
+    r = paired_bootstrap_difference([0.9, 0.7], [0.8, 0.6], [10, 30], reps=500)
+    assert r["difference"] == pytest.approx(0.1)
+    assert r["interval_low"] == pytest.approx(0.1) and r["interval_high"] == pytest.approx(0.1)
+    assert r["share_a_higher"] == 1.0
+    r = paired_bootstrap_difference([0.9, 0.5], [0.5, 0.9], [100, 100], reps=2000)
+    assert r["interval_low"] < 0 < r["interval_high"]
 
 
 def test_train_drivers_keeps_a_part_of_the_training_drivers(tmp_path):

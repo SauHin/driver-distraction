@@ -123,3 +123,18 @@ def test_label_edits_merge_and_end_at_the_video_end():
     # Delete c2: c0 goes on from 0 to the end, as one action.
     assert remove_label(s, 12.0) == [(0.0, "c0")]
     assert label_rows(s, 30.0) == [(0.0, 10.0, "c0"), (10.0, 20.0, "c2"), (20.0, 30.0, "c0")]
+
+
+def test_score_image_decodes_an_image_and_swaps_the_hands_with_mirror():
+    cv2 = pytest.importorskip("cv2")
+    from ddd.live import score_image
+
+    class Fixed(torch.nn.Module):  # a model that always gives class c1 the highest score
+        def forward(self, x):
+            return torch.tensor([[0.0, 5.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]).repeat(len(x), 1)
+
+    jpg = cv2.imencode(".jpg", np.zeros((48, 64, 3), np.uint8))[1].tobytes()
+    tf, device = eval_transform(32), torch.device("cpu")
+    assert score_image(jpg, Fixed(), tf, device).argmax() == 1
+    assert score_image(jpg, Fixed(), tf, device, mirror=True).argmax() == 3
+    assert score_image(b"not an image", Fixed(), tf, device) is None

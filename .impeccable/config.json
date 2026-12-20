@@ -20,6 +20,33 @@
         ],
         "createdAt": "2026-11-30T18:07:07.526Z",
         "reason": "AI decision: the only glow left marks an alert tile, as emphasis per the Material dark theme guidance; elevation uses neutral shadows"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "app/try.html"
+        ],
+        "createdAt": "2026-12-15T14:55:11.003Z",
+        "reason": "AI triage: the script sets src after a photo is chosen; base.css hides img:not([src]), the same pattern as fleet.html"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "docs/presentation/slides/index.html"
+        ],
+        "createdAt": "2026-12-15T16:33:58.582Z",
+        "reason": "Claude: 16:9 slides at 1920x1080; the flagged lines are display titles, stat numbers and one-line buttons at line-height 1.0-1.2, standard for display type; body text uses 1.4-1.5"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "docs/presentation/slides/index.html"
+        ],
+        "createdAt": "2026-12-15T16:34:09.993Z",
+        "reason": "Claude: title slide of a 1920x1080 stage scaled to the window; 92px is about 4.8 percent of the slide width, a normal title-slide size"
       }
     ]
   }

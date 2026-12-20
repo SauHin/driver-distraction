@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" data-bilingual>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the model</title>
+<link rel="stylesheet" href="/base.css">
+<script src="/base.js"></script>
+<style>
+  /* The same bento as the detail page of the monitor: the large image on the left, the scores on the right. */
+  .page { min-height:100%; padding:14px; display:grid; gap:12px; grid-template-columns:repeat(12, minmax(0,1fr)); align-content:start; }
+  .bar { grid-column:span 12; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; }
+  .bar h1 { margin:0; font:700 19px/1.15 var(--sans); }
+  .bar small { display:block; margin-top:3px; font-size:12.5px; color:var(--ink-2); }
+  .bar .row { flex-wrap:nowrap; }
+  .cell { padding:16px 18px; min-width:0; }
+
+  .big { grid-column:span 8; grid-row:span 3; padding:0; overflow:hidden; background:#000; align-self:start; }
+  .big::after { content:""; display:block; padding-top:75%; }  /* 4:3, as the StateFarm images */
+  .big video, .big img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:none; }
+  .big.cam video, .big.pic img { display:block; }
+  .big.flip video, .big.flip img { transform:scaleX(-1); }
+  .big .top { position:absolute; top:12px; left:12px; right:12px; z-index:1; display:flex; justify-content:space-between; gap:8px; }
+  .big .chip:empty, .big .pill:empty { display:none; }
+  .big.s-alert { border-color:var(--alert); }
+  .big.s-distracted { border-color:rgba(240,163,10,.7); }
+  .hint { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; color:var(--ink-3); font-size:15px; }
+  .big.cam .hint, .big.pic .hint { display:none; }
+
+  .side { grid-column:span 4; display:grid; gap:12px; align-content:start; }
+  .seg { display:flex; padding:3px; gap:2px; border-radius:12px; border:1px solid var(--edge-2); background:rgba(255,255,255,.05); margin-top:10px; }
+  .seg button { flex:1; padding:9px 10px; border:none; box-shadow:none; background:transparent; color:var(--ink-2); border-radius:9px; font-weight:500; }
+  .seg button[aria-selected="true"] { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .ctl { display:grid; gap:10px; margin-top:14px; }
+  .ctl button { width:100%; padding:12px 14px; font-size:14px; }
+  .ctl[hidden] { display:none; }
+  /* The side column is narrow: the class name gets its own line above the bar, so a long name stays whole. */
+  .side .bar-row { grid-template-columns:minmax(0,1fr) 44px; grid-template-areas:"name num" "bar bar"; row-gap:5px; }
+  .side .bar-row > span:first-child { grid-area:name; white-space:normal; }
+  .side .bar-row .track { grid-area:bar; }
+  .side .bar-row .num { grid-area:num; }
+  .switch { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding-top:14px; border-top:1px solid var(--edge); cursor:pointer; }
+  .switch span small { display:block; color:var(--ink-2); font-size:12.5px; margin-top:2px; }
+  .switch input { appearance:none; -webkit-appearance:none; flex:none; width:42px; height:24px; border-radius:99px; margin:0; cursor:pointer;
+                  background:rgba(255,255,255,.14); border:1px solid var(--edge-2); position:relative; transition:background .15s; }
+  .switch input::after { content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--ink); transition:transform .15s; }
+  .switch input:checked { background:var(--accent); }
+  .switch input:checked::after { transform:translateX(18px); background:var(--accent-ink); }
+  .switch input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .now b { display:block; margin-top:8px; font:700 22px/1.2 var(--sans); }
+  .now .row { justify-content:space-between; margin-top:10px; }
+  .now .score { font:600 22px/1 var(--mono); }
+  .msg { margin:10px 0 0; font-size:13.5px; color:var(--alert-ink); }
+  .msg:empty { display:none; }
+  .note { font-size:12.5px; color:var(--ink-3); margin:0; padding:0 4px; }
+
+  @media (max-width: 1000px) { .big, .side { grid-column:span 12; } .bar { flex-wrap:wrap; } }
+  @media (max-width: 640px) { .page { padding:10px; gap:10px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="glass bar">
+    <div><h1><span lang="en">Try the model</span><span lang="id">Coba model</span></h1>
+      <small>DeiT-III Small · <span lang="en">the images stay on this laptop</span><span lang="id">gambar tetap di laptop ini</span></small></div>
+    <div class="row">
+      <div class="langs" role="group" aria-label="Language"><button data-set-lang="en">EN</button><button data-set-lang="id">ID</button></div>
+      <a class="btn" href="/">Fleet monitor</a>
+    </div>
+  </header>
+
+  <section class="glass big" id="view" aria-label="Image of the model">
+    <video id="video" muted playsinline></video>
+    <img id="photo" alt="The selected photo">
+    <div class="top"><span class="pill" id="src"></span><span class="chip" id="chip"></span></div>
+    <div class="hint"><span lang="en">Start the camera or choose a photo.</span><span lang="id">Nyalakan kamera atau pilih foto.</span></div>
+  </section>
+
+  <div class="side">
+    <section class="glass cell">
+      <span class="label"><span lang="en">Source</span><span lang="id">Sumber</span></span>
+      <div class="seg" role="tablist">
+        <button role="tab" id="tab-cam" aria-selected="true"><span lang="en">Camera</span><span lang="id">Kamera</span></button>
+        <button role="tab" id="tab-pic" aria-selected="false"><span lang="en">Photo</span><span lang="id">Foto</span></button>
+      </div>
+      <div class="ctl" id="ctl-cam">
+        <button class="accent" id="cam"><span lang="en">Start camera</span><span lang="id">Nyalakan kamera</span></button>
+      </div>
+      <div class="ctl" id="ctl-pic" hidden>
+        <button class="accent" id="pick"><span lang="en">Choose photo</span><span lang="id">Pilih foto</span></button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <label class="switch">
+        <span><span lang="en">Mirror</span><span lang="id">Cermin</span>
+          <small lang="en">Turn on if the steering wheel is on the right.</small><small lang="id">Nyalakan jika setir ada di kanan.</small></span>
+        <input type="checkbox" id="mirror" role="switch">
+      </label>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+
+    <section class="glass cell now" id="now-box">
+      <span class="label"><span lang="en">Class now</span><span lang="id">Kelas sekarang</span></span>
+      <b id="cls">-</b>
+      <div class="row"><span class="muted" id="why"></span><span class="score num" id="score">-</span></div>
+    </section>
+
+    <section class="glass cell"><span class="label"><span lang="en">Class scores</span><span lang="id">Skor kelas</span></span><div class="bars" id="bars"></div></section>
+
+    <p class="note"><span lang="en">The application does not save the images of this page. A demonstration only. It is not a safety system for the road.</span>
+      <span lang="id">Aplikasi tidak menyimpan gambar dari halaman ini. Hanya demonstrasi. Bukan sistem keselamatan untuk jalan raya.</span></p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL = {safe: both("Safe", "Aman"), distracted: both("Distracted", "Terdistraksi"), alert: both("Alert", "Alert")};
+const MAX_SIDE = 1280;  // a larger photo becomes smaller first; the model uses 224 pixels
+let mode = "cam", stream = null, timer = null, reset = true, names = null, frameMs = 500, alertSeconds = null;
+const canvas = document.createElement("canvas");
+
+fetch("/api/state").then(r => r.json()).then(S => { names = S.names; frameMs = 1000 * S.frame_seconds; alertSeconds = S.alert_seconds; drawBars(null); })
+  .catch(() => {});
+
+function message(html) { $("msg").innerHTML = html || ""; }
+
+function drawBars(r) {
+  const n = (r && r.names) || names;
+  if (!n) return;
+  const top = r ? +r.class.slice(1) : -1;
+  $("bars").innerHTML = n.map((name, k) => `<div class="bar-row${k === top ? " top-1" : ""}">
+      <span><span class="sw" style="background:${COLORS[k]}"></span>c${k} ${both(esc(name), NAMES_ID[k])}</span>
+      <span class="track"><span class="fill" style="width:${r ? 100 * r.mean[k] : 0}%;${k === top ? `background:${COLORS[k]}` : ""}"></span></span>
+      <span class="num">${r ? r.mean[k].toFixed(2) : "-"}</span></div>`).join("");
+}
+
+function draw(r) {
+  const k = +r.class.slice(1), st = r.alert ? "alert" : r.distracted ? "distracted" : "safe";
+  $("view").classList.remove("s-safe", "s-distracted", "s-alert");
+  $("view").classList.add("s-" + st);
+  $("chip").innerHTML = LABEL[st];
+  $("cls").innerHTML = `${r.class} ${both(esc(r.names[k]), NAMES_ID[k])}`;
+  $("score").textContent = r.score.toFixed(2);
+  const s = String(alertSeconds), sid = s.replace(".", ",");
+  $("why").innerHTML = mode === "pic" ? both("Scores of one photo.", "Skor dari satu foto.")
+    : r.alert ? both(`Distracted for ${s} s or more.`, `Terdistraksi ${sid} detik atau lebih.`)
+    : both(`Mean of the last images. Alert after ${s} s distracted.`, `Rata-rata gambar terakhir. Alert setelah ${sid} detik terdistraksi.`);
+  drawBars(r);
+}
+
+// Send one image as JPEG. The canvas also turns a photo in another format, or with a turned orientation, into a plain image.
+async function send(source, w, h) {
+  const f = Math.min(1, MAX_SIDE / Math.max(w, h));
+  canvas.width = Math.round(w * f); canvas.height = Math.round(h * f);
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(ok => canvas.toBlob(ok, "image/jpeg", 0.9));
+  const r = await fetch(`/api/try?mirror=${$("mirror").checked ? 1 : 0}&reset=${reset ? 1 : 0}`,
+                        {method:"POST", body:blob, headers:{"Content-Type":"image/jpeg"}});
+  if (r.status === 503) return message(both("The model loads. Wait a moment.", "Model sedang dimuat. Tunggu sebentar."));
+  if (!r.ok) return message(both("The application cannot read this image.", "Aplikasi tidak bisa membaca gambar ini."));
+  reset = false;  // the next images of the camera go into the same mean
+  message("");
+  draw(await r.json());
+}
+
+async function tick() {
+  if (!stream) return;
+  const t0 = performance.now();
+  try { if ($("video").videoWidth) await send($("video"), $("video").videoWidth, $("video").videoHeight); }
+  catch (e) { message(both("The server does not answer.", "Server tidak menjawab.")); }
+  if (stream) timer = setTimeout(tick, Math.max(0, frameMs - (performance.now() - t0)));
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}, height:{ideal:480}}, audio:false});
+  } catch (e) {
+    stream = null;
+    return message(e.name === "NotAllowedError" ? both("The browser has no permission for the camera.", "Browser tidak punya izin kamera.")
+                                                : both("No camera found.", "Kamera tidak ditemukan."));
+  }
+  $("video").srcObject = stream;
+  await $("video").play();
+  $("view").classList.add("cam"); $("view").classList.remove("pic");
+  $("src").innerHTML = both("Camera", "Kamera");
+  $("cam").innerHTML = both("Stop camera", "Matikan kamera");
+  $("cam").classList.replace("accent", "danger");
+  reset = true; message(""); tick();
+}
+
+function stopCamera() {
+  clearTimeout(timer);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $("video").srcObject = null;
+  $("view").classList.remove("cam");
+  $("cam").innerHTML = both("Start camera", "Nyalakan kamera");
+  $("cam").classList.replace("danger", "accent");
+}
+
+$("cam").onclick = () => stream ? stopCamera() : startCamera();
+$("pick").onclick = () => $("file").click();
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  const img = $("photo");
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.onload = () => { reset = true; send(img, img.naturalWidth, img.naturalHeight).catch(() => message(both("The server does not answer.", "Server tidak menjawab."))); };
+  img.onerror = () => message(both("The browser cannot open this file.", "Browser tidak bisa membuka file ini."));
+  img.src = URL.createObjectURL(file);
+  $("view").classList.add("pic");
+  $("src").innerHTML = both("Photo", "Foto");
+};
+
+function setMode(m) {
+  mode = m;
+  $("tab-cam").setAttribute("aria-selected", m === "cam");
+  $("tab-pic").setAttribute("aria-selected", m === "pic");
+  $("ctl-cam").hidden = m !== "cam";
+  $("ctl-pic").hidden = m !== "pic";
+  if (m === "pic") stopCamera(); else $("view").classList.remove("pic");
+  $("src").innerHTML = ""; $("chip").innerHTML = ""; $("cls").textContent = "-"; $("score").textContent = "-"; $("why").innerHTML = "";
+  $("view").classList.remove("s-safe", "s-distracted", "s-alert");
+  message(""); drawBars(null);
+}
+$("tab-cam").onclick = () => setMode("cam");
+$("tab-pic").onclick = () => setMode("pic");
+
+// The preview shows the image as the model sees it. A change of the mirror starts a new mean.
+$("mirror").onchange = () => {
+  $("view").classList.toggle("flip", $("mirror").checked);
+  reset = true;
+  const img = $("photo");
+  if (mode === "pic" && img.getAttribute("src") && img.complete) send(img, img.naturalWidth, img.naturalHeight).catch(() => {});
+};
+</script>
+</body>
+</html>

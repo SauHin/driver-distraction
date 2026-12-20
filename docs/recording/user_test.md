@@ -16,23 +16,26 @@ A second Google Doc shows a filled example. Both docs are in Indonesian, because
 - The user test does not change the smoothing window or the alert time (`docs/PLAN.md` section 4).
 - The test has 5 persons or more (decision D30).
 - Decision D30 allows persons who act as a fleet supervisor (guideline section 17). The report says that the persons acted in this role.
+- Persons 1 and 2 used the monitor with no tour. The tour and the page "Try the model" came from the feedback of person 2.
+- From person 3 on, each person goes through the tour first (decisions D44 and D46).
+- The report gives the results of all persons together and does not name the change of version (decision D45).
 
 ## Before the session
 
 1. If the laptop has no final model, copy `config.json` and `last.pt` of `runs/final_deit3_small_noflip/` from Drive.
 2. Make sure that `data/demo/` holds the videos of the 8 test drivers, with their `_truth.csv` files.
-3. Start the monitor: `.venv/Scripts/python app/fleet.py`.
-4. Open `http://127.0.0.1:8000` in a browser. Make the window fill the screen.
-5. Click "Sound off" one time. The button then shows "Sound on". A browser plays a sound only after a click.
+3. Start the monitor with the 8 test drivers and the own recording (decision D34). The command is below this list.
+4. Open `http://127.0.0.1:8000` in a browser. The monitor opens with the tour (decision D46). Make the window fill the screen.
+5. In the tour, click "ID". The tour then shows the Indonesian text, as the Google Form does (decision D31).
 6. Send the link of the Google Form to the phone of the person.
-
-If each person in the own recording agrees, add the recording as a ninth driver in step 3:
 
 ```
 .venv/Scripts/python app/fleet.py own=data/own/rec_20261125T155330_realtime.mp4 --mirror
 ```
 
+The persons in the own recording agreed to its use (decision D34). It plays at its real speed, for about 2.5 minutes.
 Each demo video has 300 frames. With 0.5 seconds for each frame, a trip lasts about 2.5 minutes, or longer on a slow laptop.
+With the own recording on the wall, the demo videos played slower on this laptop, so a trip took longer.
 The demo videos show the classes in the same order and at the same times. Thus most alerts open at about the same time.
 
 ## Plan of one session
@@ -40,13 +43,18 @@ The demo videos show the classes in the same order and at the same times. Thus m
 1. On the phone, the person fills in parts 1 and 2 of the Google Form: the consent and the questions on the person.
    The tester gives the person code. The person keeps the form open on the phone.
 2. The tester reads the role to the person: "You are a supervisor of a bus fleet. This screen shows the cameras of your drivers. Watch them, and handle each alert."
-3. The tester gives no other help. If the person asks for help, the tester helps and writes it on the task form.
-4. The tester clicks "Replay". The terminal shows the folder of the new trip. Its name goes on the task form.
-5. The tester reads each task to the person at its time. The person says aloud what they see and think.
-6. The tester marks the result of each task on the task form.
-7. After task 7, the tester stops the monitor with ctrl+c in the terminal.
-8. The person fills in parts 3 and 4 of the Google Form and sends it.
-9. The tester copies `alerts.csv` of the trip folder to the folder of the person. It holds the response time of each alert.
+3. The person goes through the tour on the laptop, with no time limit (decision D44). No video plays and no alert opens during this time.
+4. The person does not use the page "Try the model". The consent says that no camera records the person.
+5. The tester gives no other help. If the person asks for help, the tester helps and writes it on the task form.
+6. The person clicks "Mulai trip" in the last step of the tour. The terminal shows the folder of the new trip. Its name goes on the task form.
+   If the person clicks "Lewati", the tour closes, and the person clicks "Start". The tester writes the skip on the task form.
+7. The tester makes sure that the sound button of the monitor shows "Sound on". If it shows "Sound off", the tester clicks it one time.
+   This click is not help. It keeps the sound the same for each person, because a browser plays a sound only after a click.
+8. The tester reads each task to the person at its time. The person says aloud what they see and think.
+9. The tester marks the result of each task on the task form.
+10. After task 7, the tester stops the monitor with ctrl+c in the terminal.
+11. The person fills in parts 3 and 4 of the Google Form and sends it.
+12. The tester copies `alerts.csv` of the trip folder to the folder of the person. It holds the response time of each alert.
 
 For the next person, start again at step 3 of the part "Before the session".
 

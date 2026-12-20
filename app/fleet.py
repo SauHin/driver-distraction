@@ -1,5 +1,7 @@
 """Fleet monitor with a trip report (decision D27). A local web page shows a video wall of all drivers.
 An alert stays open until the supervisor marks it as handled. A click on a driver opens the detail page.
+A short tour in English and Indonesian shows the main use (decision D46). The page "Try the model" scores
+a camera or a photo (decision D43). The first trip starts with the button "Start".
 With no source, the monitor plays the demo videos of the 8 test drivers with the final model (decision D23).
 A demonstration only. It is not a safety system for the road (docs/PLAN.md section 10)."""
 import argparse
@@ -9,17 +11,21 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import cv2
 import torch
 
 from ddd.data import CODES, eval_transform
 from ddd.fleet import AlertBook, model_summary, trip_report
-from ddd.live import HAND_SWAP, NAMES, Smoother, demo_run, load_model, prepare, true_class
+from ddd.live import HAND_SWAP, NAMES, Smoother, demo_run, load_model, prepare, score_image, true_class
 from ddd.splits import load_split
 from live import DEMO, FINAL_RUN, frames  # app/live.py
 
-PAGE = Path(__file__).with_name("fleet.html")
+# The files of the web page. Only these names leave the app folder.
+FILES = {"": ("fleet.html", "text/html; charset=utf-8"), "try": ("try.html", "text/html; charset=utf-8"), "base.css": ("base.css", "text/css; charset=utf-8"),
+         "base.js": ("base.js", "text/javascript; charset=utf-8")}
+MAX_IMAGE = 8 * 1024 * 1024  # bytes of one image of the page "Try the model"
 LOG_COLUMNS = ["time", "frame", "class", "name", "score", "distracted", "alert", "fps", "true"] + CODES
 ALERT_COLUMNS = ["id", "driver", "index", "class", "video_seconds", "start", "handled", "response"]
 
@@ -62,9 +68,11 @@ def make_sources(args, split):
 class Fleet:
     """The shared state of the worker thread and the web server."""
 
-    def __init__(self, sources):
-        self.sources, self.session, self.trip = sources, None, 0
+    def __init__(self, sources, args):
+        self.sources, self.session, self.trip, self.args = sources, None, 0, args
         self.lock, self.book, self.replay = threading.Lock(), AlertBook(), threading.Event()
+        self.device, self.models = torch.device(args.device), {}
+        self.try_run, self.try_smoother = args.run or FINAL_RUN, None
 
     def start_trip(self, args):
         """Start all sources from the beginning, with a new session folder for the logs and the alerts."""
@@ -92,20 +100,20 @@ class Fleet:
     def run(self, args):
         """Read one frame of each source, score the frames of each model in one batch, and update each driver.
         Then wait until `--frame-seconds` passed. The alert uses the time of each source, as in app/live.py."""
-        device = torch.device(args.device)
-        models = {}
-        for run in {s["run"] for s in self.sources.values()}:
-            model, cfg = load_model(run, device)
-            models[run] = model, eval_transform(cfg.get("input_size", 224))
+        for run in {s["run"] for s in self.sources.values()} | {self.try_run}:
+            model, cfg = load_model(run, self.device)
+            self.models[run] = model, eval_transform(cfg.get("input_size", 224))
         while True:
+            # The button "Start" starts the first trip, and "Replay" each next trip. During the tour
+            # no alert opens, so the response times in alerts.csv stay correct.
+            self.replay.wait()
             self.replay.clear()
             self.start_trip(args)
             try:
-                self.run_trip(args, device, models)
+                self.run_trip(args, self.device, self.models)
             finally:
                 for s in self.sources.values():
                     s["log"].close()
-            self.replay.wait()  # the button "Replay" of the page
 
     def run_trip(self, args, device, models):
         """Run until all sources end or the page asks for a replay."""
@@ -165,7 +173,26 @@ class Fleet:
                                 "truth": last and last["truth"], "fps": last and last["fps"], "mean": s["mean"],
                                 "seconds": rep["seconds"], "distracted_seconds": rep["distracted_seconds"]})
             alerts = [dict(a) for a in self.book.alerts]
-        return {"drivers": drivers, "alerts": alerts, "names": NAMES, "now": time.time(), "trip": self.trip}
+        return {"drivers": drivers, "alerts": alerts, "names": NAMES, "now": time.time(), "trip": self.trip,
+                "alert_seconds": self.args.alert_seconds, "frame_seconds": self.args.frame_seconds}
+
+    def try_image(self, data, mirror, reset):
+        """The scores of one image of the page "Try the model". None while the model loads.
+        `reset` starts a new mean, for a photo or a new start of the camera. The app saves no image of this page."""
+        if self.try_run not in self.models:
+            return None
+        model, tf = self.models[self.try_run]
+        p = score_image(data, model, tf, self.device, mirror)
+        if p is None:
+            raise ValueError("not an image")
+        with self.lock:
+            if reset or self.try_smoother is None:
+                # shortcut: one mean for all open pages of "Try the model", so one person at a time.
+                # Keep a mean for each page if more people try it at the same time.
+                self.try_smoother = Smoother(self.args.window, self.args.alert_seconds)
+            mean, k, distracted, alert = self.try_smoother.update(p, time.perf_counter())
+        return {"class": CODES[k], "score": round(float(mean[k]), 4), "distracted": distracted, "alert": alert,
+                "mean": [round(float(v), 4) for v in mean], "names": NAMES}
 
     def handle(self, alert_id):
         with self.lock:
@@ -187,10 +214,11 @@ def handler(fleet, port):
             self.wfile.write(body)
 
         def do_GET(self):
-            parts = self.path.split("?")[0].strip("/").split("/")
+            parts = urlsplit(self.path).path.strip("/").split("/")
             name = parts[1] if len(parts) > 1 else None
-            if parts == [""]:
-                return self.send(PAGE.read_bytes(), "text/html; charset=utf-8")
+            if len(parts) == 1 and parts[0] in FILES:
+                file, kind = FILES[parts[0]]
+                return self.send(Path(__file__).with_name(file).read_bytes(), kind)
             if parts == ["api", "state"]:
                 return self.send(json.dumps(fleet.state()).encode(), "application/json")
             if parts == ["api", "model"]:
@@ -204,7 +232,7 @@ def handler(fleet, port):
                 with fleet.lock:
                     rep = trip_report(s["rows"])
                 return self.send(json.dumps(rep).encode(), "application/json")
-            if parts[0] == "alert" and len(parts) == 3 and parts[2].isdigit():
+            if parts[0] == "alert" and len(parts) == 3 and parts[2].isdigit() and fleet.session:
                 path = fleet.session / f"{name}_alert{int(parts[2])}.jpg"
                 if path.exists():
                     return self.send(path.read_bytes(), "image/jpeg")
@@ -214,7 +242,19 @@ def handler(fleet, port):
             # Another web site in the same browser can send a POST to 127.0.0.1. The Origin header stops it.
             if self.headers.get("Origin") not in origins:
                 return self.send(b"forbidden", "text/plain", 403)
-            parts = self.path.strip("/").split("/")
+            url = urlsplit(self.path)
+            parts, query = url.path.strip("/").split("/"), parse_qs(url.query)
+            if parts == ["api", "try"]:
+                n = int(self.headers.get("Content-Length") or 0)
+                if not 0 < n <= MAX_IMAGE:
+                    return self.send(b"no image, or an image of more than 8 MB", "text/plain", 413)
+                try:
+                    r = fleet.try_image(self.rfile.read(n), query.get("mirror") == ["1"], query.get("reset") == ["1"])
+                except ValueError:
+                    return self.send(b"not an image", "text/plain", 400)
+                if r is None:
+                    return self.send(b"the model loads", "text/plain", 503)
+                return self.send(json.dumps(r).encode(), "application/json")
             if len(parts) == 4 and parts[:2] == ["api", "alerts"] and parts[2].isdigit() and parts[3] == "handle":
                 a = fleet.handle(int(parts[2]))
                 return self.send(json.dumps(a).encode(), "application/json", 200 if a else 409)
@@ -246,12 +286,12 @@ def main():
     p.add_argument("--port", type=int, default=8000)
     a = p.parse_args()
 
-    fleet = Fleet(make_sources(a, load_split("splits/statefarm_v2.json")))
+    fleet = Fleet(make_sources(a, load_split("splits/statefarm_v2.json")), a)
     # 127.0.0.1 only: the page shows the camera images, so it stays on this laptop.
     # The server opens first, so a port in use stops the program before it makes a session folder.
     server = ThreadingHTTPServer(("127.0.0.1", a.port), handler(fleet, a.port))
     threading.Thread(target=fleet.run, args=(a,), daemon=True).start()
-    print(f"fleet monitor: http://127.0.0.1:{a.port}   press ctrl+c to stop")
+    print(f"fleet monitor: http://127.0.0.1:{a.port}   the first trip starts with the button Start   press ctrl+c to stop")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

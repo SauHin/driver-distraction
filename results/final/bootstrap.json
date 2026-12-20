@@ -17,5 +17,14 @@
       "interval_low": 0.8678554370323197,
       "interval_high": 0.9238021638330758
     }
-  ]
+  ],
+  "paired": {
+    "a": "results/final/final_deit3_small_noflip_test_drivers.csv",
+    "b": "results/replication/r1_vit_s42_test_drivers.csv",
+    "drivers_a_higher": 6,
+    "difference": 0.025134099616858287,
+    "interval_low": -0.01016754976371181,
+    "interval_high": 0.06075909499205836,
+    "share_a_higher": 0.917
+  }
 }

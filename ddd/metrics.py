@@ -45,6 +45,19 @@ def bootstrap_accuracy(accuracy, images, reps=10000, seed=0, level=0.95):
     return float(lo), float(hi)
 
 
+def paired_bootstrap_difference(acc_a, acc_b, images, reps=10000, seed=0, level=0.95):
+    """A paired bootstrap of the pooled accuracy of model A minus model B on the same drivers.
+    Each repeat draws one set of drivers with replacement and scores both models on it.
+    Returns the difference with no draw, the interval, and the share of repeats where A is higher."""
+    a, b = np.asarray(acc_a, dtype=np.float64), np.asarray(acc_b, dtype=np.float64)
+    n = np.asarray(images, dtype=np.float64)
+    idx = np.random.default_rng(seed).integers(0, len(n), (reps, len(n)))
+    diff = ((a[idx] - b[idx]) * n[idx]).sum(axis=1) / n[idx].sum(axis=1)
+    lo, hi = np.quantile(diff, [(1 - level) / 2, (1 + level) / 2])
+    return {"difference": float(((a - b) * n).sum() / n.sum()), "interval_low": float(lo),
+            "interval_high": float(hi), "share_a_higher": float((diff > 0).mean())}
+
+
 def binary_scores(m):
     """Precision, recall, and F1 of the status "distracted": classes c1 to c9 against c0.
     A distracted image with the wrong distracted class still has the correct status."""

@@ -4,63 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fleet monitor</title>
+<link rel="stylesheet" href="/base.css">
+<script src="/base.js"></script>
 <style>
-  :root {
-    --bg:#04070b; --ink:#eef1f4; --ink-2:#c3cad3; --ink-3:#b3bbc5;
-    --edge:rgba(255,255,255,.10); --edge-2:rgba(255,255,255,.17);
-    --accent:#3dd6e0; --accent-ink:#03262a; --accent-soft:rgba(61,214,224,.13);
-    --safe:#3fb950; --warn:#f0a30a; --alert:#f04438; --alert-fill:#c4271c; --alert-ink:#ffb3ab;
-    --sans:"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --mono:var(--sans);  /* numbers use tabular figures of the same plain font */
-    --r:22px;
-  }
-  * { box-sizing:border-box; }
-  html, body { height:100%; background-color:var(--bg); }  /* a solid base under the page gradient */
-  body { margin:0; color:var(--ink); font:15px/1.45 var(--sans); -webkit-font-smoothing:antialiased;
-         background:
-           radial-gradient(70% 60% at 0% 0%, rgba(61,214,224,.24), transparent 70%),
-           radial-gradient(60% 70% at 100% 100%, rgba(40,96,190,.28), transparent 70%),
-           linear-gradient(135deg, #071a1f 0%, #05080d 50%, #08111f 100%);
-         background-attachment:fixed; }
-  * { scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.22) transparent; }
-  ::-webkit-scrollbar { width:6px; height:6px; }
-  ::-webkit-scrollbar-track { background:transparent; }
-  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.22); border-radius:99px; }
-  ::-webkit-scrollbar-thumb:hover { background:rgba(61,214,224,.6); }
-  img:not([src]) { visibility:hidden; }  /* the script sets src after the first frame */
-  .num { font-variant-numeric:tabular-nums; }
-  .label { font:500 13px/1.3 var(--sans); color:var(--ink-2); }
-
-  /* Liquid glass: a translucent fill, a blur of the light behind it, a bright top edge, and a soft highlight. */
-  .glass { position:relative; border-radius:var(--r); border:1px solid var(--edge);
-           background:rgba(255,255,255,.05);
-           backdrop-filter:blur(22px) saturate(150%); -webkit-backdrop-filter:blur(22px) saturate(150%);
-           box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03), 0 16px 40px rgba(0,0,0,.45); }
-
-  button { font:600 13px/1 var(--sans); color:var(--ink); cursor:pointer; border-radius:12px; padding:10px 14px;
-           border:1px solid var(--edge-2); background:rgba(255,255,255,.07);
-           box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
-  button:hover { background:rgba(255,255,255,.12); }
-  button:focus-visible, .tile:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  button.accent { background:var(--accent); color:var(--accent-ink); border-color:transparent; }
-  button.accent:hover { background:#63e3eb; }
-  button.danger { background:var(--alert-fill); color:#fff; border-color:transparent; }
-  button.danger:hover { background:#a91f15; }
-
   /* Bento: one grid for the page. The top row holds the brand, the KPIs, and the model; the wall and the incidents fill the rest. */
   .bento { height:100%; padding:14px; display:grid; gap:12px; grid-template-columns:repeat(12, minmax(0,1fr));
            grid-template-rows:auto minmax(0,1fr); }
   .cell { padding:16px 18px; min-width:0; }
   .topbar { grid-column:span 12; display:grid; gap:12px;
-            grid-template-columns:minmax(0,1.6fr) repeat(3, minmax(0,1fr)) minmax(0,1.8fr); }
+            grid-template-columns:minmax(0,2fr) repeat(3, minmax(0,1fr)) minmax(0,1.8fr); }
   .topbar > .glass { padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; }
   .brand h1 { margin:0; font:700 19px/1.15 var(--sans); }
   .brand small { display:flex; align-items:center; gap:8px; margin-top:3px; font-size:12.5px; color:var(--ink-2); white-space:nowrap; }
   .brand .row { flex-wrap:nowrap; }
-  .brand button { padding:8px 11px; }
-  .topbar button, .topbar .label { white-space:nowrap; }
-  .live { width:7px; height:7px; border-radius:50%; background:var(--alert); flex:none; }
-  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .brand button, .brand .btn { padding:8px 11px; }
+  .topbar button, .topbar .btn, .topbar .label { white-space:nowrap; }
   .kpi b { font:600 22px/1 var(--mono); white-space:nowrap; }
   .kpi b small { font-size:13px; color:var(--ink-3); margin-left:4px; letter-spacing:0; }
   .kpi.hot { border-color:rgba(240,68,56,.55); background:rgba(240,68,56,.14); }
@@ -87,14 +45,6 @@
   .tile .top, .tile .bottom { position:absolute; left:10px; right:10px; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .tile .top { top:10px; }
   .tile .bottom { bottom:10px; }
-  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:99px; font:600 13px/1 var(--sans);
-          background:rgba(10,14,20,.45); border:1px solid rgba(255,255,255,.16);
-          backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%); }
-  .chip { font:600 12px/1 var(--sans); padding:6px 10px; border-radius:99px; color:#fff;
-          background:rgba(10,14,20,.5); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
-  .s-safe .chip { background:rgba(63,185,80,.92); color:#03210b; border-color:transparent; }
-  .s-distracted .chip { background:var(--warn); color:#2a1a00; border-color:transparent; }
-  .s-alert .chip { background:var(--alert-fill); border-color:transparent; }
   .tile.s-distracted { border-color:rgba(240,163,10,.7); }
   .tile.s-alert { border-color:var(--alert); box-shadow:0 0 0 1px var(--alert), 0 0 28px rgba(240,68,56,.4), 0 14px 34px rgba(0,0,0,.5); }
   .tile.s-done img { opacity:.38; filter:grayscale(.7); }
@@ -121,9 +71,7 @@
   .handled-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--edge); font-size:14px; }
   .handled-row:first-child { border-top:none; }
   .resp { font:500 12px/1 var(--mono); padding:5px 8px; border-radius:99px; background:rgba(63,185,80,.14); color:#8fe49b; }
-  .empty { color:var(--ink-3); font-size:13.5px; padding:16px; text-align:center; border:1px dashed var(--edge-2); border-radius:16px; }
   .note { font-size:12.5px; color:var(--ink-3); margin:auto 0 0; }
-  .muted { color:var(--ink-2); }
 
   /* Detail: a bento of the large camera, the class scores, four numbers, the timeline, and the alerts. */
   #detail-view { display:none; }
@@ -136,13 +84,6 @@
   .big .top { position:absolute; top:12px; right:12px; z-index:1; }
   .big.s-alert { border-color:var(--alert); }
   .scores { grid-column:span 4; }
-  .bars { display:grid; gap:8px; margin-top:12px; }
-  .bar-row { display:grid; grid-template-columns:minmax(0,1fr) 90px 44px; gap:10px; align-items:center; font-size:13.5px; color:var(--ink-2); }
-  .bar-row > span:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .track { height:7px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; }
-  .fill { display:block; height:100%; border-radius:99px; background:var(--ink-3); }
-  .bar-row.top-1 { color:var(--ink); font-weight:700; }
-  .bar-row .num { text-align:right; font-size:12px; }
   .stat { grid-column:span 2; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
   .stat b { font:600 26px/1 var(--mono); letter-spacing:-.01em; }
   .wide { grid-column:span 12; }
@@ -151,7 +92,6 @@
   .classes { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:8px 24px; margin-top:16px; font-size:13.5px; }
   .classes div { display:flex; justify-content:space-between; gap:8px; }
   .classes .num { font-size:12px; color:var(--ink-2); }
-  .sw { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:8px; }
   .figs { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:16px; margin-top:12px; }
   .figs figure { margin:0; }
   .figs img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; border-radius:14px; background:#000; border:1px solid var(--edge-2); }
@@ -192,6 +132,34 @@
   .sheet section > p.pick { margin:18px 0 0; font-size:13.5px; color:var(--ink-2); }
   .src { font-size:12.5px; line-height:1.6; color:var(--ink-2); padding-top:22px; }
 
+  /* Tour (decision D46): a dark layer with a hole over the real part of the screen, and a card with Next, Back, and Skip. */
+  .rail-foot { margin-top:auto; display:grid; gap:12px; }
+  .rail-foot .btn { justify-content:center; }
+  .rail-foot .note { margin:0; }
+  button.icon { width:32px; padding:8px 0; text-align:center; font-weight:700; }
+  .tour { position:fixed; inset:0; z-index:50; }
+  .tour[hidden] { display:none; }
+  .tour-hole { position:fixed; border-radius:20px; pointer-events:none; outline:2px solid var(--accent); outline-offset:2px;
+               box-shadow:0 0 0 200vmax rgba(2,4,8,.74); }
+  .tour.center .tour-hole { top:50%; left:50%; width:0; height:0; outline:none; }
+  .tour-card { position:fixed; width:min(380px, calc(100vw - 24px)); padding:18px 20px; background:rgba(12,17,24,.95); border-color:var(--edge-2); }
+  .tour-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .tour-card h2 { margin:14px 0 6px; font:700 20px/1.2 var(--sans); }
+  .tour-card p { margin:0; font-size:14.5px; line-height:1.5; color:var(--ink-2); }
+  .tour-card p .chip { display:inline-block; margin:0 1px; }
+  .dots { display:flex; gap:6px; margin:16px 0 14px; }
+  .dots i { width:6px; height:6px; border-radius:99px; background:rgba(255,255,255,.2); transition:width .2s, background .2s; }
+  .dots i.on { width:18px; background:var(--accent); }
+  .tour-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tour-foot .skip { background:transparent; border-color:transparent; box-shadow:none; color:var(--ink-2); padding-left:0; }
+  .tour-foot .skip:hover { color:var(--ink); background:transparent; }
+  .tour-foot button[hidden] { display:none; }
+  .tour-foot .row { margin-left:auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tour-hole { transition:top .28s cubic-bezier(.2,.8,.2,1), left .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1); }
+    .tour-card { transition:top .28s cubic-bezier(.2,.8,.2,1), left .28s cubic-bezier(.2,.8,.2,1); }
+  }
+
   @media (max-width: 1100px) {
     .bento { height:auto; grid-template-rows:auto; }
     .topbar { grid-template-columns:repeat(3, minmax(0,1fr)); } .topbar > .brand, .topbar > .model { grid-column:span 3; }
@@ -213,7 +181,7 @@
   <div class="topbar">
     <section class="glass brand">
       <div><h1>Fleet monitor</h1><small><span class="live" aria-hidden="true"></span><span id="clock" class="num"></span> · <span id="k-drivers">0</span> drivers</small></div>
-      <div class="row"><button id="replay">Replay</button><button id="sound" aria-pressed="false">Sound off</button></div>
+      <div class="row"><button id="tour-open" class="icon" title="Show the tour" aria-label="Show the tour">?</button><button id="replay">Start</button><button id="sound" aria-pressed="false">Sound off</button></div>
     </section>
     <section class="glass kpi"><span class="label">Distracted now</span><b class="num" id="k-distracted">0</b></section>
     <section class="glass kpi" id="k-open-box"><span class="label">Open alerts</span><b class="num" id="k-open">0</b></section>
@@ -237,7 +205,10 @@
       <div class="rail-head"><span class="label">Handled</span><span class="count num" id="c-handled">0</span></div>
       <div id="handled"></div>
     </div>
-    <p class="note">A demonstration only. It is not a safety system for the road.</p>
+    <div class="rail-foot">
+      <a class="btn" id="try-open" href="/try">Try the model with a camera or a photo</a>
+      <p class="note">A demonstration only. It is not a safety system for the road.</p>
+    </div>
   </aside>
 </div>
 
@@ -299,9 +270,23 @@
   </div>
 </dialog>
 
+<div id="tour" class="tour" hidden>
+  <div class="tour-hole" id="tour-hole"></div>
+  <section class="glass tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="tour-head"><span class="label num" id="tour-count"></span>
+      <div class="langs" role="group" aria-label="Language"><button data-set-lang="en">EN</button><button data-set-lang="id">ID</button></div></div>
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+    <div class="dots" id="tour-dots" aria-hidden="true"></div>
+    <div class="tour-foot">
+      <button class="skip" id="tour-skip"></button>
+      <div class="row"><button id="tour-back"></button><button class="accent" id="tour-next"></button></div>
+    </div>
+  </section>
+</div>
+
 <script>
-// c0 safe driving is green. The 9 distracted classes have other colors, so the timeline shows each class.
-const COLORS = ["#3fb950","#f04438","#f79009","#ec4899","#eaaa08","#2e90fa","#38bdf8","#b7791f","#a8a29e","#14b8a6"];
+// COLORS of the classes come from /base.js.
 let S = null, M = null, soundOn = false, audio = null, seen = new Set(), first = true, detailKey = "", trip = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -331,7 +316,7 @@ function beep() {
   });
 }
 $("replay").onclick = async () => {
-  const running = S && S.drivers.some(d => !d.done);
+  const running = S && S.trip > 0 && S.drivers.some(d => !d.done);
   if (running && !confirm("Start all videos again? The trip that runs now stops. Its logs stay in runs/fleet.")) return;
   await fetch("/api/replay", {method:"POST"});
 };
@@ -466,7 +451,9 @@ async function poll(once) {
       trip = S.trip; seen = new Set(); first = true; detailKey = "";
       document.querySelectorAll("#wall img, #detail-view img").forEach(i => i.removeAttribute("src"));
     }
-    $("replay").classList.toggle("accent", S.drivers.every(d => d.done));
+    // Before the first trip the button starts it (decision D43). After that it starts the videos again.
+    $("replay").textContent = S.trip ? "Replay" : "Start";
+    $("replay").classList.toggle("accent", !S.trip || S.drivers.every(d => d.done));
     const fresh = S.alerts.filter(a => !seen.has(a.id));
     fresh.forEach(a => seen.add(a.id));
     if (fresh.length && !first) beep();
@@ -485,9 +472,90 @@ async function poll(once) {
     $("wall-view").style.display = dname ? "none" : "grid";
     $("detail-view").style.display = dname ? "grid" : "none";
     if (dname) await drawDetail(dname, once === true); else drawWall();
+    // The tour opens by itself on each open of the monitor before the first trip (decision D46).
+    if (!tourShown && !S.trip && !dname) { tourShown = true; tourOpen(); }
   } catch (e) { /* the server stopped: keep the last view */ }
   if (once !== true) setTimeout(poll, 1000);
 }
+// The tour of decision D46: only the main use of the monitor, in English and Indonesian. Each step names a part of the screen.
+const ui = t => `<span class="ui">${t}</span>`;
+const chip = (st, t) => `<span class="s-${st}"><span class="chip">${t}</span></span>`;
+const secs = () => S ? String(S.alert_seconds) : "-";
+const TOUR = [
+  {target: null, title: ["Welcome", "Selamat datang"],
+   text: () => [`This screen shows the camera of each driver in your fleet. The application finds the distracted drivers and gives you an alert. These ${TOUR.length} steps show the main use.`,
+                `Layar ini menampilkan kamera setiap pengemudi di armada Anda. Aplikasi menemukan pengemudi yang terdistraksi dan memberi Anda alert. ${TOUR.length} langkah ini menunjukkan cara pakai utamanya.`]},
+  {target: "#wall .tile", title: ["One tile for each driver", "Satu tile untuk setiap pengemudi"],
+   text: () => [`The chip shows the status: ${chip("safe", "Safe")}, ${chip("distracted", "Distracted")}, or ${chip("alert", "Alert")}. The line at the bottom shows what the driver does now.`,
+                `Chip menunjukkan status: ${chip("safe", "Safe")}, ${chip("distracted", "Distracted")}, atau ${chip("alert", "Alert")}. Baris di bawah menunjukkan apa yang dilakukan pengemudi sekarang.`]},
+  {target: ".rail", title: ["Handle each alert", "Tangani setiap alert"],
+   text: () => [`If a driver stays distracted for ${secs()} seconds, an alert opens here. Look at the image. Then click ${ui("Mark handled")}. The application records your response time.`,
+                `Jika pengemudi terdistraksi selama ${secs().replace(".", ",")} detik, alert muncul di sini. Lihat gambarnya. Lalu klik ${ui("Mark handled")}. Aplikasi mencatat waktu respons Anda.`]},
+  {target: "#wall", title: ["See one driver", "Lihat satu pengemudi"],
+   text: () => [`Click a tile to open the page of that driver, with the report of the trip. Click ${ui("&larr; All drivers")} to go back.`,
+                `Klik tile untuk membuka halaman pengemudi itu, dengan laporan trip-nya. Klik ${ui("&larr; All drivers")} untuk kembali.`]},
+  {target: "#try-open", title: ["Try the model", "Coba model"],
+   text: () => ["Open this page to test the model with your camera or a photo.", "Buka halaman ini untuk menguji model dengan kamera Anda atau sebuah foto."]},
+  {target: ".brand .row", title: ["Start", "Mulai"],
+   text: () => [`Click ${ui("Sound off")} to hear a sound at each new alert. ${ui("Replay")} starts a new trip. ${ui("?")} shows this tour again.`,
+                `Klik ${ui("Sound off")} untuk mendengar suara pada setiap alert baru. ${ui("Replay")} memulai trip baru. ${ui("?")} menampilkan tur ini lagi.`]},
+];
+let tourStep = 0, tourShown = false;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+
+function tourOpen() { tourStep = 0; $("tour").hidden = false; tourShow(); }
+function tourClose() { $("tour").hidden = true; $("tour-open").focus(); }
+function tourShow() {
+  const st = TOUR[tourStep], last = tourStep === TOUR.length - 1;
+  $("tour-count").textContent = `${tourStep + 1} / ${TOUR.length}`;
+  $("tour-title").innerHTML = both(...st.title);
+  $("tour-text").innerHTML = both(...st.text());
+  $("tour-dots").innerHTML = TOUR.map((_, i) => `<i class="${i === tourStep ? "on" : ""}"></i>`).join("");
+  $("tour-skip").innerHTML = both("Skip", "Lewati");
+  $("tour-skip").hidden = last;
+  $("tour-back").innerHTML = both("Back", "Kembali");
+  $("tour-back").hidden = tourStep === 0;
+  // The last step starts the first trip. During a trip, it only closes the tour.
+  $("tour-next").innerHTML = !last ? both("Next", "Lanjut") : S && S.trip ? both("Done", "Selesai") : both("Start the trip", "Mulai trip");
+  tourPlace();
+  $("tour-next").focus();
+}
+function tourPlace() {
+  if ($("tour").hidden) return;
+  const el = TOUR[tourStep].target && document.querySelector(TOUR[tourStep].target);
+  const card = $("tour-card"), hole = $("tour-hole"), m = 14, vw = innerWidth, vh = innerHeight;
+  $("tour").classList.toggle("center", !el);
+  if (el) el.scrollIntoView({block: "nearest"});
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  if (!el) { card.style.left = `${(vw - cw) / 2}px`; card.style.top = `${(vh - ch) / 2}px`; hole.removeAttribute("style"); return; }
+  const r = el.getBoundingClientRect(), pad = 6;
+  Object.assign(hole.style, {top: `${r.top - pad}px`, left: `${r.left - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px`});
+  // The card goes below the part, else above it, else at its left or right side.
+  let top, left;
+  if (r.bottom + m + ch < vh) { top = r.bottom + m; left = r.left; }
+  else if (r.top - m - ch > 0) { top = r.top - m - ch; left = r.left; }
+  else if (r.left - m - cw > 0) { left = r.left - m - cw; top = r.top; }
+  else { left = r.right + m; top = r.top; }
+  card.style.left = `${clamp(left, 12, vw - cw - 12)}px`;
+  card.style.top = `${clamp(top, 12, vh - ch - 12)}px`;
+}
+$("tour-next").onclick = async () => {
+  if (tourStep < TOUR.length - 1) { tourStep++; return tourShow(); }
+  tourClose();
+  if (S && !S.trip) { await fetch("/api/replay", {method:"POST"}); poll(true); }
+};
+$("tour-back").onclick = () => { tourStep = Math.max(0, tourStep - 1); tourShow(); };
+$("tour-skip").onclick = tourClose;
+$("tour-open").onclick = tourOpen;
+document.addEventListener("click", e => { if (e.target.closest("[data-set-lang]") && !$("tour").hidden) tourPlace(); });
+window.addEventListener("resize", tourPlace);
+document.addEventListener("keydown", e => {
+  if ($("tour").hidden) return;
+  if (e.key === "Escape") tourClose();
+  else if (e.key === "ArrowRight") $("tour-next").click();
+  else if (e.key === "ArrowLeft" && tourStep > 0) $("tour-back").click();
+});
+
 window.addEventListener("hashchange", () => { detailKey = ""; poll(true); });
 loadModel().catch(() => { $("m-f1").textContent = "?"; $("m-acc").textContent = "?"; });
 poll();

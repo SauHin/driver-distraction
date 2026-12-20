@@ -59,6 +59,35 @@ The research questions are:
 | D29 | 2026-12-03 | The user test uses the fleet monitor on the demo videos. Each person acts as a fleet supervisor, not as a driver in a car. | Choice of the owner among 2 options. It fits decision D27 and the plan of the owner of 2026-11-24. `docs/recording/user_test.md` holds the forms. |
 | D30 | 2026-12-03 | Persons who act as a fleet supervisor are allowed in the user test. The test has 5 persons or more. | Statement of the owner. It answers the point of guideline section 17. |
 | D31 | 2026-12-03 | The persons fill in the consent and the question form as a Google Form in Indonesian. The tester keeps the task form on paper. | Choice of the owner among 3 languages and 2 scopes. `docs/recording/user_test_form.gs` builds the form. |
+| D32 | 2026-12-03 | The final report is in Indonesian. The team writes and edits it as a Google Doc. | Choice of the owner among 2 languages and 3 formats. `docs/report/draft.md` stays the English source. |
+| D33 | 2026-12-03 | The report can show screenshots of the fleet monitor with the StateFarm images of the 8 test drivers. | Choice of the owner among 3 options. The report stays private and goes to the lecturer only, as in decision D28. |
+| D33, part 2 | 2026-12-03 | The screenshots stay out of git, in `data/report/`. They show no own recording. | The own recording needs the agreement of each person in it. |
+| D34 | 2026-12-03 | The persons in the own recording agreed. The report screenshots and the user test show 9 drivers: the 8 test drivers and the own recording. | Statement of the owner. It replaces part 2 of D33 for the own recording. |
+| D35 | 2026-12-03 | The report has 30 pages at most. The owner wants a Word version written as the final report. | Statement of the owner: the lecturer gives the page limit. |
+| D36 | 2026-12-05 | The owner wants to try style B for the Word report: a single-column paper in the IEEE manner. Paragraphs start with no bold run-in heading. | Choice of the owner among 3 template options, after a review of the 26-page version. The owner finds that run-in headings look like AI output. |
+| D37 | 2026-12-05 | The report shows its numbers mainly in tables and charts. The text explains them. | Statement of the owner: chapter 7 had too much text with numbers. |
+| D38 | 2026-12-05 | The whole report uses style B with tables and charts, as in the sample of chapter 7. | Statement of the owner after the sample. |
+| D39 | 2026-12-05 | A sequence in the report is a numbered list. Other points that fit a list are a list too, in place of long paragraphs. | Statement of the owner after version 2 of the Word file. |
+| D40 | 2026-12-15 | The presentation video goes to the lecturer only. It can show StateFarm images and the own recording, as the deck of D28 does. | Choice of the owner among 2 options. A public video breaks the StateFarm rules. |
+| D41 | 2026-12-15 | The video puts the experiments first. It also explains the pipeline of the application, from the input through the preprocessing to the output. | Statement of the owner: the wish of the lecturer. See `docs/presentation/video_outline.md`. |
+| D42 | 2026-12-15 | This session writes the script and reference slides in HTML. The owner records the narration. A friend makes the final video. | Statement of the owner. The content is fixed, and the design, the motion, and the demo edit are free. |
+| D42, part 2 | 2026-12-15 | The demo can become a showreel of real screen recordings of the application. | Statement of the owner. The outline adds that the showreel shows no state that the application did not give. |
+| D43 | 2026-12-15 | The fleet monitor opens on a guide in the style of an aircraft manual. A page "Try the model" scores a camera or a photo. | Choice of the owner among 3 options: camera and photo, camera only, or photo only. The guide uses the rules of ASD-STE100. |
+| D43, part 2 | 2026-12-15 | The guide and the page "Try the model" have English and Indonesian text, with a switch. The monitor stays in English. | Choice of the owner among 3 options. The guide gives the English names of the buttons of the monitor. |
+| D43, part 3 | 2026-12-15 | The first trip starts with the button "Start", not with the start of the server. | Choice of the owner among 2 options. No alert opens while a person reads the guide, so `alerts.csv` stays correct. |
+| D43, part 4 | 2026-12-15 | The guide and the page "Try the model" came from person 2 of the user test. | Statement of the owner. Persons 1 and 2 used the monitor without the guide. |
+| D44 | 2026-12-15 | Each person of the user test reads the guide before the tasks. The guide is in Indonesian, with no time limit. | Statement of the owner. The person does not use the page "Try the model", because no camera records the person. |
+| D45 | 2026-12-15 | The report gives the user test results of all persons together. It does not name the change after person 2. | Statement of the owner: the change gives more varied feedback. The report makes no claim that each person read the guide. |
+| D46 | 2026-12-15 | The guide page becomes a tour of 6 steps on the monitor, with Next, Back, and Skip. | Choice of the owner among 2 forms. The owner found the long guide too tiring to read. |
+| D46, part 2 | 2026-12-15 | At each step, a dark layer leaves one real part of the monitor visible. The card explains that part. | The owner selected this form over cards with small pictures. |
+| D46, part 3 | 2026-12-15 | The tour covers only the use of the monitor, not the work of the model. `app/guide.html` is deleted. | Statement of the owner, and a choice among 2 options. |
+| D46, part 4 | 2026-12-15 | The tour opens on each open of the monitor before the first trip. The button "?" opens it again. | Choice of the owner among 2 options. The server starts again for each person of the user test. |
+| D46, part 5 | 2026-12-15 | The last step of the tour starts the first trip. Decision D44 now applies to the tour. | The tour replaces the guide of decisions D43 and D44. |
+| D47 | 2026-12-19 | Part 3 of the video opens with a short look at the 5 models: the two families, CNN and transformer, and one sentence for each model. | Choice of the owner among 3 places. The model names then do not come as a surprise in the experiments. |
+| D47, part 2 | 2026-12-19 | The video does not show the user test. Its results stay in the report. The time goes to the look at the models. | Statement of the owner. The new time plan is in the Claude Doc of the script. |
+| D48 | 2026-12-19 | The video does not show the use of AI. Part 8 holds the conclusion, the limits, and the closing words. | Statement of the owner. The report keeps section 10 on the use of AI. |
+| D49 | 2026-12-20 | The editor of the video gets a folder `video_kit` on Drive with the finished material only: the script, the figures, the app recordings, the diagram, and the Colab logs. | Choice of the owner among 2 options. The raw StateFarm images, the checkpoints, and personal data stay out. |
+| D49, part 2 | 2026-12-20 | The owner records the screen of the app for the demo. The HTML slides are not needed. | Statement of the owner. The laptop of the owner has the final model and the demo videos. |
 
 The owner also selected 9 distraction classes for DMD on 2026-11-13. This choice is void because of D1.
 
@@ -91,6 +120,18 @@ The owner can change each of these decisions.
 | P20, part 2 | Noise: standard deviation 10, 20, and 40 on the 0 to 255 scale. Cover: a gray square on 10, 20, and 30 percent of the image. | Same reason. |
 | P21 | E5 uses the final recipe, DeiT-III Small with no flip. A run keeps 4 or 8 of the 12 training drivers of its fold. | The owner asked for E5. The value 12 is the run `e3_deit3_small_noflip`. The validation drivers stay the same. |
 | P21, part 2 | The kept drivers are the first after a shuffle with seed 42. Thus the 4 drivers are a part of the 8 drivers. | `driver_subset` in `ddd/splits.py` does this. The epochs stay at 20, so a smaller part gives fewer steps. |
+| P22 | The Word report uses a single-column technical report template: A4, margins of 2.5 cm, Times New Roman 11 pt, and line spacing 1.15. | The guideline asks for 10 sections, and decision D35 allows 30 pages. The owner asked the AI to select a template. |
+| P22, part 2 | It has a cover, an abstract, a contents, numbered captions, tables with three rules, and author-year citations. | Wide tables and screenshots need one column. A two-column paper template leaves little room for them. |
+| P23 | Style B has a title block and the abstract on page 1, and the contents on page 2. Chapter headings are centered in small caps. Body paragraphs have a first-line indent of 0.75 cm. | The guideline fixes the 10 chapters but not the format. The IEEE template centers its chapter headings. |
+| P23, part 2 | Each chapter has 2 to 4 sections, about 28 in place of 63. A paragraph starts with a topic sentence that names its item of the guideline. | The 26-page version had 28 sections of fewer than 80 words. It gave the research questions, the users, and the limits 2 to 4 times. |
+| P23, part 3 | Foreign terms are in italics, for example *fold* and *epoch*. Names of datasets, models, and products are not. | The spelling rules of Indonesian (EYD) set italics for foreign terms. The review of the 26-page version listed the missing italics. |
+| P24 | Chapter 7 refers to the tables and figures of chapter 6 and gives few numbers in its text. It adds a check table, a summary table, and two charts. | Chapter 6 holds the values. `scripts/plot_figures.py` draws the charts from the result files, so no value is typed by hand. |
+| P24, part 2 | The chart of the changed test images replaces their table. The chart of E5 leaves the report, because the chart of all runs shows E5. | The text has fewer numbers but the same facts. The values stay in `results/final/robustness.md` and `results/development/e5.md`. |
+| P25 | The video outline gives the experiments and their results 3 of the 8 minutes, and the application about 2 minutes. 20 seconds stay in reserve. | The guideline gives no rule for the video. Decision D41 puts the experiments first. See `docs/presentation/video_outline.md`. |
+| P26 | The narration of the video is in Indonesian. | The report is in Indonesian (decision D32). The owner did not select a language. The owner can change it. |
+| P27 | The page "Try the model" saves no image and writes no log. Its images go only to the server on the same laptop. | Own recordings need the consent of each person. A trial has no consent form. |
+| P28 | In the user test, the person can leave the sound off. Then the tester turns it on, and this click is not help. | The tour asks the person to turn on the sound. The old plan turned it on for each person, so the sound stays the same. |
+| P29 | The test comparison of the final model and R1 uses a paired bootstrap of the difference over the 8 test drivers. The separate intervals stay too. | Both models have the same test drivers. The owner asked for the paired view. `scripts/bootstrap_drivers.py` reads saved tables only, so the test lock stays closed. |
 
 ## 3. Data
 
@@ -432,6 +473,8 @@ The demo is not a result for the report.
 Status on 2026-12-01: `app/fleet.py` is the fleet monitor of decision D27. A local web page in style B shows a video wall.
 An open alert needs the button "Mark handled". The session file `alerts.csv` holds the response time of the supervisor.
 The trip report of each driver uses `ddd/fleet.py`. `tests/test_fleet.py` holds its test.
+Status on 2026-12-15: a tour of 6 steps on `app/fleet.html` shows the main use (decision D46). `app/try.html` is the page "Try the model".
+`app/base.css` and `app/base.js` hold the shared style of the 2 pages. `score_image` in `ddd/live.py` scores one image, with a test.
 
 User test (decision D29):
 
@@ -443,6 +486,8 @@ User test (decision D29):
 - Decision D30 allows persons who act as a fleet supervisor (guideline section 17). The test has 5 persons or more.
 - The persons fill in a Google Form in Indonesian (decision D31). The tester keeps the task form on paper.
 - On 2026-12-03, the task form became a Google Docs template in Indonesian, with a filled example. The tester can print a copy.
+- Decision D44: each person goes through the tour before the tasks (decision D46). The last step of the tour starts the first trip.
+- Persons 1 and 2 used the monitor before decision D43, with no guide and no tour. The change came from the feedback of person 2.
 
 ## 11. Phase 5: report
 
@@ -470,6 +515,19 @@ The owner checks and rewrites it. Sections 8 to 10 are TBD.
 Status on 2026-12-03: sections 1, 4, and 8 of the draft follow decisions D25 to D31. Section 9 has a draft. Sections 8.3, 8.4, and 10 are TBD.
 `scripts/check_numbers.py` lists each decimal number of the draft with no source file. On 2026-12-03, it listed a difference in section 7.4 that depends on the rounding. The line now gives the means.
 On 2026-12-03, the table of `docs/AI_LOG.md` has one row for each note. The cells marked `OWNER` are open.
+On 2026-12-03, the Google Doc "Laporan akhir: deteksi distraksi pengemudi (draf)" holds the Indonesian report with 9 figures (decisions D32 and D33).
+The team edits the report in that Google Doc. Its source text and screenshots are in `data/report/`, out of git.
+On 2026-12-03, `data/report/Laporan_Akhir_Deteksi_Distraksi_Pengemudi.docx` holds the final report in Word, with 26 pages (decisions D35 and P22).
+Microsoft Word built it from `data/report/laporan_final.txt` with `data/report/build_word.py` and `data/report/word_finish.ps1`.
+On 2026-12-05, the owner selected style B (decisions D36 and P23). Its source is `data/report/laporan_b.txt`, and only chapter 7 has the new form.
+`data/report/Contoh_Gaya_B_Bab7.pdf` shows the title page and chapter 7 in style B. The other chapters wait for the approval of the owner.
+On 2026-12-05, chapter 7 of `laporan_b.txt` shows its numbers in 3 tables and 3 charts (decisions D37 and P24).
+`scripts/plot_figures.py` draws two new charts for it: `status_errors.png` and `scenarios.png`.
+On 2026-12-05, `data/report/Laporan_Akhir_Deteksi_Distraksi_Pengemudi_v2.docx` holds the whole report in style B, with 27 pages (decision D38).
+It has 10 chapters, 28 sections, 23 tables, and 12 figures. A third new chart, `data_drivers.png`, shows the images of each driver and the split.
+The number check of `data/report/laporan_b.txt` listed only the 6 known numbers and the width of one figure.
+The title block of the Word file holds placeholders for the names, the NIM numbers, and the lecturer. The owner fills them in.
+On 2026-12-05, version 2 has 34 lists in its text, 21 of them numbered, and 28 pages (decision D39).
 Decision D29 changed the forms of `docs/recording/user_test.md` to a fleet supervisor. Section 8.2 of the draft gives the method.
 Decision D31 adds a Google Form in Indonesian. `docs/recording/user_test_form.gs` builds it in the Google account of the owner.
 The owner made the form on 2026-12-03. Its public page has the 22 items of the script.
@@ -546,7 +604,7 @@ runs/         run folders, not in git
 
 - Decision D24: the lecturer approved the new topic.
 - The answer of the lecturer about the StateFarm rules is open.
-- The exact deadline and the report language are TBD.
+- The exact deadline is TBD. Decision D32 sets the report language to Indonesian.
 - The number of persons for the own recordings is TBD.
 - Decision D29 makes the plan of the owner of 2026-11-24 final: the persons of the user test use the fleet monitor on the demo videos.
 - Decision D30 allows persons who act as a fleet supervisor. The user test has 5 persons or more.

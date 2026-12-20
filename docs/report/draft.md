@@ -279,12 +279,14 @@ results/*.json, *.csv, *.md ── model panel ──► │
 The supervisor uses the fleet monitor in these steps:
 
 1. The supervisor starts `app/fleet.py` and opens `http://127.0.0.1:8000` in a browser on the same laptop.
+   A short tour in English and Indonesian shows the main steps first (decision D46). Its last step starts all videos.
 2. The video wall shows a tile for each driver: the camera image, the status, the class, and the score of the class. A demo tile also shows the true class.
 3. A distracted status gives the tile an orange border. If the status lasts 2.0 seconds, the tile turns red, and an alert opens. If the sound is on, a short sound plays.
 4. The supervisor presses "Mark handled". The alert moves to the list of handled alerts. The file `alerts.csv` keeps the response time.
 5. A click on a tile opens the detail page: a large image, the 10 class scores live, and the trip report.
 6. The trip report shows a timeline of the classes, the time of each class, and each alert with the frame of its start.
 7. The button "Replay" starts all videos again as a new trip. Each trip has its own folder in `runs/fleet/`.
+8. The page "Try the model" scores the camera of the browser or a photo with the same model. It saves no image (decision P27).
 
 In each step of time, the program does these steps (`app/fleet.py`):
 
@@ -343,7 +345,8 @@ The Colab runtime used about 1.94 compute units per hour (`results/compute/first
 - The log of each driver has one row for each frame. A row holds the time, the class, the status, the alert, and the speed.
 - A row also holds the 10 class scores, and the true class of a labeled video.
 - The file `alerts.csv` of each trip holds the start, the mark, and the response time of each alert. The trip report comes from the log rows (`trip_report` in `ddd/fleet.py`).
-- On 2026-12-03, the repository has 61 tests, and all pass. They cover the split by driver, the test lock, the metrics, the training loop, the application input, the trip report, and the alert list.
+- On 2026-12-03, the repository has 62 tests, and all pass. They cover the split by driver, the test lock, the metrics, and the training loop.
+- They also cover the application input, the trip report, the alert list, and the number check of the report.
 
 ## 5. Experimental Methodology
 
@@ -468,7 +471,10 @@ Source: `results/final/scores.md`. The test lock opened for this evaluation afte
 - A bootstrap over the 8 test drivers gives a 95 percent interval of the accuracy (Efron 1979). Source: `results/final/bootstrap.json`.
 - Each of 10,000 repeats draws 8 drivers with replacement and pools their images. The interval holds the middle 95 percent of the pooled accuracies.
 - The interval is 88.07 to 95.14 for the final model, and 86.79 to 92.38 for R1. The two intervals overlap.
-- Thus 8 test drivers do not show that the final model is better than R1 for all drivers.
+- Both models have the same test drivers, so a paired bootstrap compares them better. Each repeat scores both models on the same draw of drivers.
+- The final model is higher on 6 of the 8 drivers. It is lower on p045 and on p050.
+- The paired difference is 2.51 points. Its 95 percent interval is -1.02 to 6.08, and the final model is higher in 91.70 percent of the repeats.
+- The interval of the difference holds 0. Thus 8 test drivers do not show at the 95 percent level that the final model is better than R1.
 
 The F1 of each class on the test drivers:
 
@@ -638,7 +644,7 @@ Section 1.3 gives the target users and stakeholders.
 
 The user test follows decision D29. `docs/recording/user_test.md` holds the plan and the forms.
 
-- Each person acts as a fleet supervisor. The person uses the fleet monitor on the laptop, with the demo videos of the 8 test drivers.
+- Each person acts as a fleet supervisor. The person uses the fleet monitor on the laptop, with the 8 test drivers and the own recording (decision D34).
 - No person sits in a car, and no camera records the person. Each person gives consent in part 1 of a Google Form before the test.
 - The person does 7 tasks: the alerts, the status of a driver, an error of the model, the detail page, the trip report, the model panel, and a new trip.
 - The tester marks each task as done alone, done with help, or not done. The person says aloud what they see and think.
@@ -723,8 +729,8 @@ The results of the user test are TBD. Sections 9.4 and 9.6 get them after the te
 - The final model is DeiT-III Small with ImageNet start weights, the paper augmentation with no flip, and the learning rate 0.0003. All layers train for 20 epochs.
 - On the 8 test drivers, it reaches an accuracy of 91.97, a macro F1 of 91.30, and a status F1 of 97.78 (`results/final/scores.md`).
 - Its test accuracy is above the 89.46 of R1, with about a quarter of the parameters of R1.
-- But the bootstrap intervals of the two models overlap: 88.07 to 95.14 against 86.79 to 92.38 (`results/final/bootstrap.json`).
-- Thus 8 test drivers do not show that the final model is better than R1 for all drivers.
+- The final model is higher on 6 of the 8 test drivers, and in 91.70 percent of the paired bootstrap repeats (`results/final/bootstrap.json`).
+- But the 95 percent interval of the difference, -1.02 to 6.08, holds 0. Thus 8 test drivers do not show at this level that the final model is better than R1.
 
 ### 9.3 Experimental findings
 
