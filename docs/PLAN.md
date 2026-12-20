@@ -88,6 +88,14 @@ The research questions are:
 | D48 | 2026-12-19 | The video does not show the use of AI. Part 8 holds the conclusion, the limits, and the closing words. | Statement of the owner. The report keeps section 10 on the use of AI. |
 | D49 | 2026-12-20 | The editor of the video gets a folder `video_kit` on Drive with the finished material only: the script, the figures, the app recordings, the diagram, and the Colab logs. | Choice of the owner among 2 options. The raw StateFarm images, the checkpoints, and personal data stay out. |
 | D49, part 2 | 2026-12-20 | The owner records the screen of the app for the demo. The HTML slides are not needed. | Statement of the owner. The laptop of the owner has the final model and the demo videos. |
+| D50 | 2026-12-20 | The speakers can change the words of the narration a little. The numbers and the claims stay. The editor selects the software, the music, and the sound effects. | Statement of the owner. Each person speaks in a different way. |
+| D50, part 2 | 2026-12-20 | Each speaker records a video and the voice to `video_kit/06_pembicara/`. The faces show a few times where they do not disturb. The video has subtitles. | Statement of the owner. |
+| D50, part 3 | 2026-12-20 | Section 5 of the narration drops the test on changed images. A video a little longer than 8 minutes is acceptable. | Statement of the owner. The new total is 8:35 at 130 words per minute. |
+| D50, part 4 | 2026-12-20 | The preprocessing picture uses one frame of the own recording, not a StateFarm image. The covers give the names and student numbers of the report. | Statement of the owner. The frame is 1280 x 720, so the resize gives 398 x 224 before the center crop. |
+| D51 | 2026-12-20 | The AI records the demo with a script: one clip for each feature, with still holds around each action. The editor fits the clips to the voice with freeze frames, slow motion, and cuts. | The owner asked for a video that follows the speaker. Clips with holds are easy to stop at any point. This replaces part 2 of decision D49. |
+| D51, part 2 | 2026-12-20 | The clips show real model errors, and `DAFTAR_KLIP.txt` marks them. The editor does not show an error as a correct detection. | The rule of decision D42, part 2: the video shows no state that the application did not give. |
+| D52 | 2026-12-20 | The prompt for the editor gives rules on the content only. The concept, the style, the motion, and the form of each part are free. | Statement of the owner: the editor works as a professional motion designer. The real charts, the numbers, and the true app states stay. |
+| D52, part 2 | 2026-12-20 | The narration names the ViT-DD paper and does not use the word "acuan" for it. | The owner found the word "acuan" rare in speech. The name of the paper is clear to the lecturer. |
 
 The owner also selected 9 distraction classes for DMD on 2026-11-13. This choice is void because of D1.
 

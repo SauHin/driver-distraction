@@ -1,5 +1,8 @@
 # Presentation video: outline
 
+> This outline is old. The current script is the Claude Doc of the team, and the edit material is in the Drive folder `video_kit` (decisions D49 to D52).
+> The files `script.md` and the reference slides are not in git.
+
 Outline of 2026-12-15 for the video of the final project. The video lasts 8 minutes at most.
 The owner plans the content with this file. `docs/presentation/script.md` gives the narration of each part.
 The owner records the narration. A friend of the owner makes the final video from the narration, the script, and the reference slides (decision D42).
