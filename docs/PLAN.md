@@ -96,6 +96,17 @@ The research questions are:
 | D51, part 2 | 2026-12-20 | The clips show real model errors, and `DAFTAR_KLIP.txt` marks them. The editor does not show an error as a correct detection. | The rule of decision D42, part 2: the video shows no state that the application did not give. |
 | D52 | 2026-12-20 | The prompt for the editor gives rules on the content only. The concept, the style, the motion, and the form of each part are free. | Statement of the owner: the editor works as a professional motion designer. The real charts, the numbers, and the true app states stay. |
 | D52, part 2 | 2026-12-20 | The narration names the ViT-DD paper and does not use the word "acuan" for it. | The owner found the word "acuan" rare in speech. The name of the paper is clear to the lecturer. |
+| D53 | 2026-12-22 | All 44 training runs run again inside Python notebooks. Each notebook holds its own code, its output, and short notes. | The lecturer wants the code and its output together in one notebook. Choice of the owner among 3 scopes. See section 17. |
+| D54 | 2026-12-22 | The report takes the numbers of the new notebooks. The finished video keeps the old numbers, and the report says so in one sentence. | Choice of the owner among 3 options. The lecturer then finds each number of the report in a notebook. |
+| D55 | 2026-12-22 | The notebooks score the 8 test drivers again: one time for R1 and one time for the final model. | Choice of the owner among 2 options. No design choice reads these scores. The access log gets a row for each time. |
+| D56 | 2026-12-22 | The notebooks for the lecturer can show StateFarm images. The versions on GitHub have no StateFarm image. | Choice of the owner among 2 options. The repository is public. This follows decisions D28, D33, and D40. |
+| D57 | 2026-12-22 | Three configs also run with the seeds 43 and 44: DeiT-III Small with the flip, the same model with no flip, and DeiT-III Base. | Choice of the owner among 3 options. The first runs gave small differences here: 0.07 and 1.04 points. This adds 18 runs. |
+| D58 | 2026-12-22 | The deadline is in January 2027. The owner has 703 compute units. | Statement of the owner. All runs fit. |
+| D59 | 2026-12-22 | The code of the notebooks is easy to read, and each cell has one clear job. | Statement of the owner. |
+| D60 | 2026-12-22 | The notebooks and their charts keep the common machine learning terms in English, as the video script does. The tone is not stiff. | Statement of the owner. Examples: driver, class, training, validation, testing, pretrained weights, and "konfigurasi" in place of "resep". |
+| D60, part 2 | 2026-12-22 | The explanations also follow the sentences of the video narration. They use "kami", full sentences, and no bold labels. | The owner wrote the narration in own words. |
+| D61 | 2026-12-22 | The speed test stays a script on the laptop of the owner. The notebooks give its result. | Statement of the owner. Notebooks 05 and 11 read the file of the script. Notebook 12 gets the speed of the final model as text after the test. |
+| D62 | 2026-12-23 | E4 and E5 run with seed 42 first. If a value is less than 1.76 points of macro F1 from the reference run, it gets the seeds 43 and 44 too. | Choice of the owner among 3 options, before the runs of E4 and E5. Two equal configs with one seed can differ by this much. See `results/notebooks/run_spread.json`. |
 
 The owner also selected 9 distraction classes for DMD on 2026-11-13. This choice is void because of D1.
 
@@ -140,6 +151,13 @@ The owner can change each of these decisions.
 | P27 | The page "Try the model" saves no image and writes no log. Its images go only to the server on the same laptop. | Own recordings need the consent of each person. A trial has no consent form. |
 | P28 | In the user test, the person can leave the sound off. Then the tester turns it on, and this click is not help. | The tour asks the person to turn on the sound. The old plan turned it on for each person, so the sound stays the same. |
 | P29 | The test comparison of the final model and R1 uses a paired bootstrap of the difference over the 8 test drivers. The separate intervals stay too. | Both models have the same test drivers. The owner asked for the paired view. `scripts/bootstrap_drivers.py` reads saved tables only, so the test lock stays closed. |
+| P30 | The work has 12 notebooks and a pilot: one for the data and eleven for the training. The longest one needs about 6 hours. | All 62 runs need about 30 hours on the L4. The Colab FAQ gives 12 hours at most for one notebook. |
+| P31 | The notebooks use the deterministic mode of PyTorch. A second run on the same GPU type then gives the same numbers. | On the L4, the same calculation gave a different loss in each run. On the laptop, DeiT-III Small, EfficientNet-B0, and ResNet-50 repeat exactly in this mode. |
+| P31, part 2 | MobileNetV3-Large does not repeat exactly on the laptop, also in this mode. On the L4, the pilot repeated all 5 models exactly. | The pilot of 2026-12-22 trained each model 30 steps, two times in one session. |
+| P32 | The final model stays the model of D19. A new order of the models in the new runs does not change it. The report gives the new order as it is. | DeiT-III Small and Base differ by 0.07 points of macro F1 only. The choice comes before the new runs, so the new scores cannot steer it. |
+| P33 | No run repeats because of its score. If a session stops, the whole notebook runs again from the top, and the AI log names it. | Each notebook then shows one complete execution. |
+| P34 | Two models that differ by less than the spread between the seeds count as equal. Then the smaller and faster model wins. | This rule comes before the new runs. It gives the same reason for each close comparison. |
+| P35 | The training runs inside its cell, not in the background. The check cell of D14 is not necessary, and it cannot run. | Colab runs one cell at a time, and a cell that runs keeps the notebook busy. The AI reads `history.csv` on Drive. |
 
 ## 3. Data
 
@@ -622,3 +640,152 @@ runs/         run folders, not in git
 - Decision P7 selects a desktop program. The owner can ask for a web page.
 - Decision D27 selects a fleet monitor with a trip report on a local web page. `app/live.py` of P7 stays for one driver.
 - Decision P8 sets the speed target. The owner can change the number.
+
+## 17. Phase 6: the experiments as notebooks
+
+Decision D53 starts this phase. The first runs of November 2026 used scripts, and the report says so.
+The package `ddd` stays for the application and the tests.
+
+### 17.1 The notebooks
+
+The hours come from the start times in `logs/phase2_queue.log` on Drive, plus 7 minutes of setup for each notebook.
+The sum is about 30 hours and about 59 compute units, at 1.94 units per hour. The runs are 44 runs with seed 42 and 18 runs of decision D57.
+
+| Notebook | Content | Runs | Hours |
+|---|---|---|---|
+| `01_data_dan_split` | Counts, example images, the split by driver, and the augmentation. | None. | No GPU. |
+| `pilot_uji_coba` | The three checks of section 17.3. | 1. | 0.6. |
+| `02_replikasi_r1` | The standard ViT of the paper, and its test score. | 1. | 1.2. |
+| `03_baseline_b0` | The R1 recipe on the 3 folds. | 3. | 2.7. |
+| `04_e1_cnn` | MobileNetV3-Large, EfficientNet-B0, and ResNet-50. | 9. | 2.7. |
+| `05_e1_transformer` | DeiT-III Small and Base, and the table of the 5 models. | 6. | 4.1. |
+| `06_e2_pretrained_weights` | Random start weights for 2 models. | 6. | 1.9. |
+| `07_e3_augmentasi` | No augmentation, and the paper set with no flip. | 6. | 2.3. |
+| `08_e4_learning_rate` | The learning rates 0.0001 and 0.0009. | 6. | 2.3. |
+| `09_e5_jumlah_driver` | 4 and 8 training drivers. | 6. | 1.5. |
+| `10_uji_seed_flip` | The flip against no flip, with the seeds 43 and 44. | 12. | 4.5. |
+| `11_uji_seed_model` | DeiT-III Base with the seeds 43 and 44, the summary of all runs, and the model choice. | 6. | 6.0. |
+| `12_model_final` | The final training, the test score, the errors, and the changed test images. | 1. | 0.7. |
+
+The notebooks read files of earlier notebooks: 05 reads 04, 06 reads 04 and 05, 07 reads 05, and 08 and 09 read 07.
+Notebook 10 reads 05 and 07, notebook 11 reads 03 to 10, and notebook 12 reads 02 and 07.
+
+### 17.2 Rules for each notebook
+
+- The cells hold all code for the data, the model, the training, and the scores. They import nothing from `ddd` or `scripts/`.
+- Each part starts with 1 to 3 short sentences in Indonesian: what the part does, and what comes next. The terms follow decision D60.
+- The first cell prints the date, the GPU, and the library versions. A training cell prints one line for each epoch.
+- The last cell lists each saved file with its size and its SHA-256 hash.
+- The recipe values are equal to the configs of the first runs.
+- A notebook that compares with an earlier notebook reads its saved file. It prints the name and the hash of that file.
+- The notebooks run from the Drive folder `notebooks/`. The new runs go to `runs_notebook/`. The folder `runs/` of the first runs does not change.
+- The conclusion text comes after the run, from the numbers in the output. In notebook 12, the speed on the laptop comes after the run too. No other cell changes after the run.
+
+### 17.3 Steps
+
+1. Write the notebooks. `tests/test_notebooks.py` runs their code and the code of `ddd` on small synthetic images. All losses and weights must be equal.
+2. Run notebook 01, then the pilot on the L4. The pilot trains fold 0 of `e3_deit3_small_noflip` again. It must pass the checks below.
+3. Run the notebooks 02 to 12 in order, one at a time (decision D13).
+4. Copy the new files into `results/` and draw the figures again. A git tag keeps the old files. A table compares the old and the new scores.
+5. Change the report: the numbers, 7 charts, the text about the scripts, and a table that names the notebook of each result.
+6. Copy the new final model to the laptop for the application. Measure its speed there with `scripts/measure_speed.py`, write the speed in notebook 12, and take the report screenshots again.
+7. The owner gives the notebooks to the lecturer in a private Drive folder. GitHub gets the versions of decision D56, with no Colab account name.
+
+The checks of the pilot:
+
+- Same start: the weights of DeiT-III Base in `timm` are equal to the file of the first runs.
+- Same recipe: the training loss of epoch 0 differs from the first run by less than 0.00001.
+- In the first runs, the same recipe differs by 0.0000008 at most, and a change of the flip by 0.0005 or more.
+- Same numbers: two short runs in the deterministic mode are equal, for each of the 5 models.
+- Long cells: the Colab MCP server starts a training cell, and its output stays in the notebook on Drive.
+
+Status on 2026-12-22: step 1 is complete. On small images, all 62 runs of the notebooks 02 to 12 have the same losses and weights as `ddd`.
+Notebook 01 ran on the laptop with all images. Its split is equal to the file `splits/statefarm_v2.json` of the first runs.
+
+Status on 2026-12-23: notebook 01 ran on Colab with no error, and its split is equal to the first split. The pilot passed the first three checks and the repeat of the 5 models.
+The loss of epoch 0 differs by 0.0000001 from the first run. Its files are in `results/notebooks/pilot_e3_deit3_small_noflip_f0/`.
+The Colab MCP server did not connect. Thus the owner presses "Run all" in Chrome, and the AI reads the files on Drive.
+
+The last epoch of the pilot has a validation macro F1 of 85.39. The first run of the same fold has 87.63. This is one pair of runs only.
+
+- The seed, the images, and the config are equal. Rounding differences of the GPU grow during the 20 epochs.
+- Thus the score of one fold can change by about 2 points with no change of the config.
+- Notebook 07 trains this run again. Its values must be equal to the pilot. This tests the repeat across two sessions.
+- After notebook 05, compare the new runs with the first runs, to measure this change on more folds.
+- Then the owner decides whether E4 and E5 need more seeds. This decision comes before the runs of E4 and E5.
+
+The owner runs the notebooks of step 3 one at a time. After each notebook, `data/notebook_build/watch.py` compares it with the first runs:
+
+- It reads the scores, the loss of epoch 0, the order of the cells, the errors, and the source of the notebook.
+- The first loss of notebook 02 differs by less than 0.00000001. Its source is equal to the repository, with no error.
+- The limit for the loss of epoch 0 is 0.0002 for all models. The first limit of 0.00001 gave false alarms in the notebooks 04 and 07.
+- The first runs had no deterministic mode, so GPU rounding changes this loss. The largest change so far is 0.00005, in notebook 04.
+- On the laptop, GPU rounding changes this loss of MobileNetV3 by 0.00002 (`results/notebooks/loss_limit_mobilenetv3.json`). A run with no flip changes it by 0.04.
+- For DeiT-III Small, the smallest effect of a changed augmentation on this loss is 0.00049, from the flip in fold 1 of the first runs.
+- This loss cannot show a wrong learning rate, because epoch 0 uses the warm-up rate. Thus the script also compares the learning rate of each epoch.
+
+| Notebook | Date | Score of the notebook | Score of the first run |
+|---|---|---|---|
+| `02_replikasi_r1` | 2026-12-23. | Accuracy 90.79, class-mean accuracy 90.34. R1 passes G1 again. | 89.46 and 89.16. |
+| `03_baseline_b0` | 2026-12-23. | Mean macro F1 88.89, from 87.47, 91.20, and 87.99. | 88.16, from 86.57, 89.66, and 88.26. |
+| `04_e1_cnn` | 2026-12-23. | Mean macro F1: MobileNetV3-Large 79.53, EfficientNet-B0 75.72, ResNet-50 83.71. | 79.21, 75.72, and 84.46. |
+| `05_e1_transformer` | 2026-12-23. | Mean macro F1: DeiT-III Small 87.32, DeiT-III Base 89.21. | 88.34 and 88.27. |
+| `06_e2_pretrained_weights` | 2026-12-24. | Mean macro F1 with random weights: DeiT-III Small 12.83, MobileNetV3-Large 42.91. | 8.85 and 40.87. |
+
+Two results of notebook 03 differ from the first run, with no change of a decision:
+
+- Gray images lower the macro F1 of B0 by 0.41 points. The first run lost 3.58 points (`results/development/b0_gray.md`).
+- The gray step of the notebook and the gray step of `ddd` agree on the first model. The new model loses little with both steps.
+- Thus this change comes from the training, not from the code. The report must say that this value is not stable.
+- Decision D17 stays. A smaller loss gives no new reason for more gray images.
+- The epochs with the lowest validation loss have a mean macro F1 of 87.85, and the last epochs have 88.89. In the first run, they had 89.06 and 88.16.
+- Thus the data gives no reason for an early stop, as before.
+
+Notebook 04 gives the same order of the three CNN models. Seven of its nine runs change by less than 0.4 points:
+
+- ResNet-50 loses 2.78 points in fold 2, from 79.04 to 76.26. This is the largest change of one run so far.
+- In this fold, the losses of the epochs 0 and 1 are equal to 5 decimals. The two runs differ from epoch 2.
+- Thus the cause is the same as in the pilot. The config and the images did not change.
+
+Notebook 05 changes the order of the two DeiT-III models:
+
+- DeiT-III Base is now 1.89 points above DeiT-III Small. In the first runs, it was 0.07 points below.
+- Both transformers stay above the three CNN models.
+- The final model does not change (decision P32). Notebook 11 compares the two models with 3 seeds.
+- The report must not say that DeiT-III Small has the highest score of E1. Its size and its speed on the CPU are the reasons for this model.
+- The text of the notebooks 06 to 12 makes no such claim. The AI read it before their runs.
+
+Notebook 06 gives the same answer to E2, because the ImageNet weights are necessary for both models:
+
+- Random weights lower the macro F1 of DeiT-III Small by 74.49 points, and of MobileNetV3-Large by 36.62 points.
+- In the first runs, they lowered it by 79.50 and 38.34 points.
+- DeiT-III Small with random weights changes by 7.26 points in fold 0. This is the largest change of one run so far.
+- Its training accuracy stays near 10 for about 12 epochs, and then it rises. In the first runs, this rise came in fold 1, and almost not in the other folds.
+- The report says that this model "does not learn". Its training accuracy now ends at 18.90, 23.18, and 21.67. Thus the report must say "learns very little in 20 epochs".
+- The file `run_spread.json` below does not include these runs. It counts models with ImageNet weights only.
+
+The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
+
+- The mean change of the 10 DeiT-III pairs is -0.03 points. Thus the notebooks do not move the scores to one side.
+- The typical change of one DeiT-III fold is 1.52 points (root mean square), and the largest is 2.31 points.
+- Thus the mean scores of two equal DeiT-III configs with one seed can differ by about 1.76 points (2 standard deviations).
+- ResNet-50 changes by 2.78 points at most. MobileNetV3-Large and EfficientNet-B0 change by 0.37 points at most.
+- In the first runs, the smallest gap of E4 is 2.59 points, and the smallest gap of E5 is 3.36 points. Both are above 1.76.
+- The pilot lowers fold 0 of the reference run of E4 and E5. With this value alone, the smallest gaps become 1.85 and 2.62 points.
+- Thus the learning rate 0.0001 against 0.0003 is the only close comparison of E4 and E5.
+- Decision D62 gives the rule for more seeds in E4 and E5. The reference run is `e3_deit3_small_noflip` of notebook 07, with seed 42.
+- The rule counts a gap in both directions, above or below the reference run.
+- If a value needs more seeds, one more notebook trains them. It runs after notebook 10, because it reads the seeds 43 and 44 of the reference run there.
+
+If the last check fails, the owner presses "Run all" one time for each notebook. The AI reads the progress from the Drive folder.
+If the first check fails, install the versions of November: Pillow 11.3.0 and timm 1.0.31. Colab now has Pillow 13.0.0 and timm 1.0.32.
+
+### 17.4 Limits
+
+- The new scores differ from the first runs. Nobody knows the size of the difference before the runs.
+- The user test and the video used the model of the first runs. The report says so.
+- The changed test images are part of the one test unlock of the final model.
+- Colab can stop an idle runtime, as on 2026-11-15. During a run, the browser tab stays open and the laptop stays awake.
+- The speed on the laptop comes from a script, not from a notebook cell (decision D61). The file is `runs_notebook/speed_laptop.json`, a copy of `results/development/speed_laptop.json`.
+- The short checks of `results/development/e2_checks.md` are not in the notebooks.
+- The exact day of the deadline in January 2027 is TBD.

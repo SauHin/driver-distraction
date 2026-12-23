@@ -1,0 +1,17 @@
+{
+  "question": "How much does the training loss of epoch 0 change by GPU rounding, and how much by a changed config?",
+  "date": "2026-12-23",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "model": "mobilenetv3_large_100.ra_in1k",
+  "config": "configs/e1_mobilenetv3_large.json",
+  "fold": 1,
+  "steps": 82,
+  "batch_size": 64,
+  "lr": 1e-06,
+  "mean_loss": {
+    "default mode, first pass": 3.42853906,
+    "default mode, second pass": 3.42855459,
+    "deterministic mode": 3.42855206,
+    "default mode, no flip": 3.47038083
+  }
+}

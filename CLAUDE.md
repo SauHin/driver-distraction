@@ -62,6 +62,11 @@ The folder `docs/starter/` and the file `docs/AI_LOG.md` are not in git.
 
 - Core logic lives in the Python package `ddd` in git.
 - A notebook only mounts Drive, pulls the repository, installs the package, and starts scripts.
+- Exception: the notebooks `notebooks/01_*` to `12_*` and the pilot hold their own code, for the lecturer (decision D53). See section 17 of `docs/PLAN.md`.
+- Those notebooks train inside their cells, with no `nohup` and no check cell (decision P35).
+- Their text is Indonesian, with the common machine learning terms in English (decision D60). Follow the video script of the owner.
+- `data/notebook_build/build.py` writes those notebooks, and it is not in git. Change the cells there, build, and run `tests/test_notebooks.py`.
+- After a notebook ran on Colab, do not build it again over the executed file.
 - Each run reads one config file.
 - Each run folder holds the config, the metrics, the history of each epoch, the GPU type, the library versions, and the git commit.
 - Save a checkpoint after each epoch. A run must continue after a disconnect.
@@ -80,8 +85,9 @@ Run the commands from the root of the repository. On Windows, use `.venv/Scripts
 
 ```
 python -m venv .venv
-python -m pip install -e ".[test,train,app,report]"
+python -m pip install -e ".[test,train,app,report,notebook]"
 python -m pytest -q
+python -m pytest -q tests/test_notebooks.py
 python scripts/make_split.py
 python scripts/audit_statefarm.py
 python scripts/make_manifest.py data/raw/statefarm data/manifests/statefarm.csv
@@ -132,6 +138,7 @@ python scripts/score_own.py runs/live_logs/LOG.csv
 - Press r in `app/live.py` to start and stop a recording of the camera. The files go to `--record-dir`, by default `data/own/`.
 - In a right-hand-drive car, run `app/live.py` with `--mirror` (decision D21). `docs/recording/GUIDE.md` gives the camera position.
 
+- `tests/test_notebooks.py` compares the first run of each notebook with `ddd`. With `FULL_NOTEBOOKS=1`, it runs all cells and all runs.
 - `make_split.py` reads the public ViT-DD lists in `data/external/vitdd/annotations/SFDDD/`.
 - `make_split.py` writes split v2. Use `--version v1` for split v1.
 - `audit_statefarm.py` expects `data/raw/statefarm/driver_imgs_list.csv` and the class folders in `data/raw/statefarm/imgs/train/`.
@@ -170,3 +177,4 @@ The AI runs the Colab work through the Colab MCP server. Do not ask the owner to
 - If the server failed with a timeout, the owner runs its `uvx` command once in a terminal. Then the owner presses Reconnect in `/mcp`.
 - After the work, tell the owner to stop the runtime. An open GPU runtime uses compute units.
 - The Drive folder is `MyDrive/driver-distraction`, with `data/raw/statefarm/`, `manifests/`, `logs/`, `runs/`, and `results/`.
+- The notebooks of decision D53 run from its folder `notebooks/` and write to `runs_notebook/`. On the laptop, the folder is `G:/My Drive/driver-distraction`.

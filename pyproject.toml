@@ -14,6 +14,7 @@ test = ["pytest"]
 train = ["torch", "torchvision", "timm"]
 app = ["opencv-python"]
 report = ["matplotlib"]
+notebook = ["pandas", "scikit-learn", "scipy", "matplotlib"]
 
 [tool.setuptools]
 packages = ["ddd"]
