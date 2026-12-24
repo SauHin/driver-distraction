@@ -738,6 +738,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `07_e3_augmentasi` | 2026-12-24. | Mean macro F1 of DeiT-III Small: no augmentation 80.52, the paper set with no flip 88.50. | 81.77 and 89.39. |
 | `08_e4_learning_rate` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 86.62 with the learning rate 0.0001, and 85.46 with 0.0009. | 86.80 and 84.45. |
 | `09_e5_jumlah_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 76.59 with 4 training drivers, and 86.90 with 8. | 76.57 and 86.03. |
+| `10_uji_seed_flip` | 2026-12-24. | Mean macro F1 of DeiT-III Small over 3 seeds: 87.44 with the flip, and 87.85 with no flip. | None. The first runs used seed 42 only. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -802,6 +803,21 @@ Notebook 09 gives the same order in E5, because more training drivers give a hig
 - In this fold, the config, the images, and the learning rate of each epoch are equal in both runs. The loss of epoch 0 differs by 0.0000003.
 - The value of 8 drivers gets the seeds 43 and 44, because its gap to 12 drivers is below the limit of decision D62.
 - The report says that the score rises by 3.36 points from 8 to 12 drivers. It must wait for the mean of the 3 seeds.
+
+Notebook 10 gives no clear difference between the paper set and the paper set with no flip:
+
+- Over the seeds 42, 43, and 44, the mean macro F1 is 87.85 with no flip and 87.44 with the flip. The gap is 0.41 points.
+- The standard deviation between the seeds is 1.18 points with no flip and 1.35 points with the flip. Thus the gap is smaller than this spread.
+- With an equal seed and fold, no flip is higher in 4 of 9 pairs. With seed 44, it is lower in all 3 folds.
+- The mean gain of no flip is +1.18 points with seed 42, +2.41 with seed 43, and -2.36 with seed 44.
+- The final model does not change (decision P32). Both sets have the same model size and speed, so decision P34 gives no winner here.
+- The report must say that the flip gives no clear gain and no clear loss. It must not say that no flip raises the score.
+- The left and right hand pairs give 0 to 3 errors with no flip and 2 to 6 errors with the flip, in 15899 images. Thus both sets rarely confuse the hands.
+- The missed distracted images are 314, 290, and 606 with no flip, and 496, 359, and 428 with the flip. The means are 403 and 428.
+- The false alarms are 371, 380, and 236 with no flip, and 282, 503, and 300 with the flip. The means are 329 and 362.
+- Thus one run cannot show which set misses fewer images. The report must change its sentence about 637 against 438.
+- Between two equal runs with one seed, the standard deviation of a mean score is 0.66 points (`results/notebooks/run_spread_all.json`). A new seed changes the score more.
+- Thus the limit of decision D62 can be too small, because it counts equal seeds only. The rule stays, because it came before the runs.
 
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
