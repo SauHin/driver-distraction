@@ -731,6 +731,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `04_e1_cnn` | 2026-12-23. | Mean macro F1: MobileNetV3-Large 79.53, EfficientNet-B0 75.72, ResNet-50 83.71. | 79.21, 75.72, and 84.46. |
 | `05_e1_transformer` | 2026-12-23. | Mean macro F1: DeiT-III Small 87.32, DeiT-III Base 89.21. | 88.34 and 88.27. |
 | `06_e2_pretrained_weights` | 2026-12-24. | Mean macro F1 with random weights: DeiT-III Small 12.83, MobileNetV3-Large 42.91. | 8.85 and 40.87. |
+| `07_e3_augmentasi` | 2026-12-24. | Mean macro F1 of DeiT-III Small: no augmentation 80.52, the paper set with no flip 88.50. | 81.77 and 89.39. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -764,6 +765,19 @@ Notebook 06 gives the same answer to E2, because the ImageNet weights are necess
 - The report says that this model "does not learn". Its training accuracy now ends at 18.90, 23.18, and 21.67. Thus the report must say "learns very little in 20 epochs".
 - The file `run_spread.json` below does not include these runs. It counts models with ImageNet weights only.
 
+Notebook 07 gives the same order in E3, and the paper set with no flip wins again:
+
+- Fold 0 with no flip is equal to the pilot in each epoch and each score. Thus the deterministic mode gives the same run in two Colab sessions.
+- With no augmentation, the macro F1 is 6.80 points lower than with the paper set. In the first runs, it was 6.57 points lower.
+- With no flip, the macro F1 is 1.18 points higher than with the paper set. In the first runs, it was 1.04 points higher.
+- The change of each fold is +0.65, -1.55, and +4.43 points. Thus the gain is not in each fold, as before. Notebook 10 tests it with 3 seeds.
+- The missed distracted images change their order. No flip now misses 314, and the paper set misses 496. The first runs had 637 and 438.
+- The false alarms change their order too. No flip now gives 371, and the paper set gives 282. The first runs had 157 and 280.
+- Thus the lower status recall in decision D19 is not stable between two runs. The report must change this statement.
+- The finished video says that no flip misses more distracted images, 637 against 438. The new runs do not support this sentence.
+- Gray images lower the macro F1 with no flip by 0.53 points. In the first runs, they lowered it by 1.26 points.
+- The classes `c8` and `c9` and the driver p072 have the lowest scores again.
+
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
 - The mean change of the 10 DeiT-III pairs is -0.03 points. Thus the notebooks do not move the scores to one side.
@@ -775,6 +789,9 @@ The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an e
 - Thus the learning rate 0.0001 against 0.0003 is the only close comparison of E4 and E5.
 - Decision D62 gives the rule for more seeds in E4 and E5. The reference run is `e3_deit3_small_noflip` of notebook 07, with seed 42.
 - The rule counts a gap in both directions, above or below the reference run.
+- The reference run of notebook 07 has the mean macro F1 88.50. Thus a value of E4 or E5 from 86.74 to 90.25 gets more seeds.
+- In the first runs, the learning rate 0.0001 has 86.80. This is inside the range, so notebook 08 can lead to one more notebook.
+- The three other values of the first runs are outside the range: 84.45, 76.57, and 86.03.
 - If a value needs more seeds, one more notebook trains them. It runs after notebook 10, because it reads the seeds 43 and 44 of the reference run there.
 
 If the last check fails, the owner presses "Run all" one time for each notebook. The AI reads the progress from the Drive folder.
