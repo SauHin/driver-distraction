@@ -732,6 +732,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `05_e1_transformer` | 2026-12-23. | Mean macro F1: DeiT-III Small 87.32, DeiT-III Base 89.21. | 88.34 and 88.27. |
 | `06_e2_pretrained_weights` | 2026-12-24. | Mean macro F1 with random weights: DeiT-III Small 12.83, MobileNetV3-Large 42.91. | 8.85 and 40.87. |
 | `07_e3_augmentasi` | 2026-12-24. | Mean macro F1 of DeiT-III Small: no augmentation 80.52, the paper set with no flip 88.50. | 81.77 and 89.39. |
+| `08_e4_learning_rate` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 86.62 with the learning rate 0.0001, and 85.46 with 0.0009. | 86.80 and 84.45. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -778,6 +779,14 @@ Notebook 07 gives the same order in E3, and the paper set with no flip wins agai
 - Gray images lower the macro F1 with no flip by 0.53 points. In the first runs, they lowered it by 1.26 points.
 - The classes `c8` and `c9` and the driver p072 have the lowest scores again.
 
+Notebook 08 gives the same answer to E4, because the learning rate 0.0003 has the highest score again:
+
+- The learning rate 0.0001 is 1.87 points lower, and 0.0009 is 3.04 points lower. In the first runs, they were 2.59 and 4.94 points lower.
+- The learning rate 0.0001 is 2.15 points better in fold 0, and it is worse in the folds 1 and 2. In the first runs, the signs were the same.
+- The learning rate 0.0009 is worse in each fold, as before.
+- E4 gets no more seeds, because both gaps are above the limit of decision D62. The gap of 0.0001 is only 0.11 points above this limit.
+- The owner selected the limit before the run. Thus the AI did not change it after the result.
+
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
 - The mean change of the 10 DeiT-III pairs is -0.03 points. Thus the notebooks do not move the scores to one side.
@@ -792,6 +801,7 @@ The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an e
 - The reference run of notebook 07 has the mean macro F1 88.50. Thus a value of E4 or E5 from 86.74 to 90.25 gets more seeds.
 - In the first runs, the learning rate 0.0001 has 86.80. This is inside the range, so notebook 08 can lead to one more notebook.
 - The three other values of the first runs are outside the range: 84.45, 76.57, and 86.03.
+- Notebook 08 gives 86.62 for the learning rate 0.0001. This is outside the range. The two values of E5 are still open.
 - If a value needs more seeds, one more notebook trains them. It runs after notebook 10, because it reads the seeds 43 and 44 of the reference run there.
 
 If the last check fails, the owner presses "Run all" one time for each notebook. The AI reads the progress from the Drive folder.
