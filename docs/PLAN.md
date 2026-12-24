@@ -739,6 +739,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `08_e4_learning_rate` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 86.62 with the learning rate 0.0001, and 85.46 with 0.0009. | 86.80 and 84.45. |
 | `09_e5_jumlah_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 76.59 with 4 training drivers, and 86.90 with 8. | 76.57 and 86.03. |
 | `10_uji_seed_flip` | 2026-12-24. | Mean macro F1 of DeiT-III Small over 3 seeds: 87.44 with the flip, and 87.85 with no flip. | None. The first runs used seed 42 only. |
+| `10b_uji_seed_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip over 3 seeds: 86.17 with 8 training drivers, and 87.85 with 12. | None. The first runs used seed 42 only. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -818,6 +819,20 @@ Notebook 10 gives no clear difference between the paper set and the paper set wi
 - Thus one run cannot show which set misses fewer images. The report must change its sentence about 637 against 438.
 - Between two equal runs with one seed, the standard deviation of a mean score is 0.66 points (`results/notebooks/run_spread_all.json`). A new seed changes the score more.
 - Thus the limit of decision D62 can be too small, because it counts equal seeds only. The rule stays, because it came before the runs.
+
+Notebook 10b gives a higher score with 12 training drivers than with 8, for each seed:
+
+- Over the seeds 42, 43, and 44, the mean macro F1 is 86.17 with 8 drivers and 87.85 with 12 drivers. The gap is 1.68 points.
+- The gap is 1.59 points with seed 42, 2.62 with seed 43, and 0.83 with seed 44.
+- With an equal seed and fold, 12 drivers are higher in 7 of 9 pairs.
+- The standard deviation between the seeds is 0.65 points with 8 drivers and 1.18 points with 12 drivers. The gap is larger than both.
+- But the two ranges overlap. The best seed of 8 drivers has 86.90, and the worst seed of 12 drivers has 86.49.
+- From 4 to 8 drivers, the macro F1 rises by 10.31 points with seed 42. With the mean of the 3 seeds for 8 drivers, it rises by 9.58 points.
+- Thus more drivers still help, but the gain gets smaller. The report must say this, with 1.68 points in place of 3.36 points.
+- One driver gives a large part of this gain. Driver p072 has a mean accuracy of 50.48 with 8 drivers and 72.16 with 12 drivers.
+- With 12 drivers, the 15899 images have 262 fewer errors in the mean of the seeds. Driver p072 has 346 images and gives 75 of them.
+- The left and right hand pairs give 28, 9, and 11 errors with 8 drivers, and 1, 0, and 3 errors with 12 drivers.
+- No decision changes, because the final model trains on all 18 development drivers.
 
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
