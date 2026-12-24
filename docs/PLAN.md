@@ -158,6 +158,7 @@ The owner can change each of these decisions.
 | P33 | No run repeats because of its score. If a session stops, the whole notebook runs again from the top, and the AI log names it. | Each notebook then shows one complete execution. |
 | P34 | Two models that differ by less than the spread between the seeds count as equal. Then the smaller and faster model wins. | This rule comes before the new runs. It gives the same reason for each close comparison. |
 | P35 | The training runs inside its cell, not in the background. The check cell of D14 is not necessary, and it cannot run. | Colab runs one cell at a time, and a cell that runs keeps the notebook busy. The AI reads `history.csv` on Drive. |
+| P36 | The seeds 43 and 44 of E5 keep the 8 drivers of P21. Only the seed of the training changes. | The limit of D62 comes from runs with equal images. A new choice of drivers changes a second thing in the same run. |
 
 ## 3. Data
 
@@ -650,6 +651,7 @@ The package `ddd` stays for the application and the tests.
 
 The hours come from the start times in `logs/phase2_queue.log` on Drive, plus 7 minutes of setup for each notebook.
 The sum is about 30 hours and about 59 compute units, at 1.94 units per hour. The runs are 44 runs with seed 42 and 18 runs of decision D57.
+Decision D62 adds the 6 runs of notebook 10b, with about 3.4 compute units. Its time comes from the runs of notebook 09.
 
 | Notebook | Content | Runs | Hours |
 |---|---|---|---|
@@ -664,11 +666,12 @@ The sum is about 30 hours and about 59 compute units, at 1.94 units per hour. Th
 | `08_e4_learning_rate` | The learning rates 0.0001 and 0.0009. | 6. | 2.3. |
 | `09_e5_jumlah_driver` | 4 and 8 training drivers. | 6. | 1.5. |
 | `10_uji_seed_flip` | The flip against no flip, with the seeds 43 and 44. | 12. | 4.5. |
+| `10b_uji_seed_driver` | 8 training drivers with the seeds 43 and 44 (decision D62). | 6. | 1.8. |
 | `11_uji_seed_model` | DeiT-III Base with the seeds 43 and 44, the summary of all runs, and the model choice. | 6. | 6.0. |
 | `12_model_final` | The final training, the test score, the errors, and the changed test images. | 1. | 0.7. |
 
 The notebooks read files of earlier notebooks: 05 reads 04, 06 reads 04 and 05, 07 reads 05, and 08 and 09 read 07.
-Notebook 10 reads 05 and 07, notebook 11 reads 03 to 10, and notebook 12 reads 02 and 07.
+Notebook 10 reads 05 and 07, and notebook 10b reads 07, 09, and 10. Notebook 11 reads 03 to 10, and notebook 12 reads 02 and 07.
 
 ### 17.2 Rules for each notebook
 
@@ -701,6 +704,7 @@ The checks of the pilot:
 
 Status on 2026-12-22: step 1 is complete. On small images, all 62 runs of the notebooks 02 to 12 have the same losses and weights as `ddd`.
 Notebook 01 ran on the laptop with all images. Its split is equal to the file `splits/statefarm_v2.json` of the first runs.
+On 2026-12-24, the 6 runs of notebook 10b passed the same test of step 1. If the notebook takes other drivers than `ddd`, the test fails.
 
 Status on 2026-12-23: notebook 01 ran on Colab with no error, and its split is equal to the first split. The pilot passed the first three checks and the repeat of the 5 models.
 The loss of epoch 0 differs by 0.0000001 from the first run. Its files are in `results/notebooks/pilot_e3_deit3_small_noflip_f0/`.
@@ -815,7 +819,14 @@ The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an e
 - The three other values of the first runs are outside the range: 84.45, 76.57, and 86.03.
 - Notebook 08 gives 86.62 for the learning rate 0.0001. This is outside the range.
 - Notebook 09 gives 76.59 for 4 drivers, outside the range, and 86.90 for 8 drivers, inside the range. Thus only the 8 drivers get more seeds.
-- If a value needs more seeds, one more notebook trains them. It runs after notebook 10, because it reads the seeds 43 and 44 of the reference run there.
+- Notebook `10b_uji_seed_driver` trains these runs. It runs after notebook 10, because it reads the seeds 43 and 44 of the reference run there.
+
+The file `results/notebooks/run_spread_all.json` has all pairs up to notebook 09. The runs with random weights are not in it:
+
+- The typical change of one DeiT-III fold is 1.61 points in 27 pairs. The mean change is +0.02 points.
+- With these pairs, the limit is 1.86 points. The limit of decision D62 stays 1.76, because it came before the runs of E4 and E5.
+- With the learning rate 0.0001, the gap is 1.87 points. Thus this gap is as large as the change between two equal configs.
+- The report must say this. The learning rate 0.0003 has the highest score, but it is not clearly better than 0.0001.
 
 If the last check fails, the owner presses "Run all" one time for each notebook. The AI reads the progress from the Drive folder.
 If the first check fails, install the versions of November: Pillow 11.3.0 and timm 1.0.31. Colab now has Pillow 13.0.0 and timm 1.0.32.
@@ -828,4 +839,5 @@ If the first check fails, install the versions of November: Pillow 11.3.0 and ti
 - Colab can stop an idle runtime, as on 2026-11-15. During a run, the browser tab stays open and the laptop stays awake.
 - The speed on the laptop comes from a script, not from a notebook cell (decision D61). The file is `runs_notebook/speed_laptop.json`, a copy of `results/development/speed_laptop.json`.
 - The short checks of `results/development/e2_checks.md` are not in the notebooks.
+- E5 tests one choice of 8 drivers in each fold, with the 3 seeds too. Other drivers can give other scores.
 - The exact day of the deadline in January 2027 is TBD.

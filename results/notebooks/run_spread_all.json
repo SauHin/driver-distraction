@@ -1,0 +1,287 @@
+{
+ "about": "Validation macro F1 (percent, last epoch) of the first runs and of the notebooks, with equal config, seed, and fold.",
+ "not included": "The runs with random weights of notebook 06.",
+ "groups": {
+  "deit3": {
+   "pairs": 27,
+   "mean_change": 0.02496489647355165,
+   "largest_change": 4.8534134658628005,
+   "rms_change": 1.6097370279036456,
+   "sd_one_run": 1.1382559683577465,
+   "sd_mean_of_3_folds": 0.6571723897380432,
+   "two_sd_gap_of_two_configs": 1.8587642127693558
+  },
+  "resnet50": {
+   "pairs": 3,
+   "mean_change": -0.751224615029353,
+   "largest_change": 2.7840348440004874,
+   "rms_change": 1.64461696436395,
+   "sd_one_run": 1.1629198079561835,
+   "sd_mean_of_3_folds": 0.6714120641694505,
+   "two_sd_gap_of_two_configs": 1.8990400941787033
+  },
+  "light_cnn": {
+   "pairs": 6,
+   "mean_change": 0.16255777197648769,
+   "largest_change": 0.36900312384706524,
+   "rms_change": 0.22925404705516642,
+   "sd_one_run": 0.16210709128716802,
+   "sd_mean_of_3_folds": 0.0935925727921937,
+   "two_sd_gap_of_two_configs": 0.2647197715602229
+  }
+ },
+ "pairs": [
+  {
+   "group": "deit3",
+   "run": "b0_f0",
+   "first": 86.56779725976011,
+   "notebook": 87.46909494997077,
+   "change": 0.9012976902106544
+  },
+  {
+   "group": "deit3",
+   "run": "b0_f1",
+   "first": 89.66342164586408,
+   "notebook": 91.19669586119615,
+   "change": 1.5332742153320709
+  },
+  {
+   "group": "deit3",
+   "run": "b0_f2",
+   "first": 88.25765777561469,
+   "notebook": 87.9929950052071,
+   "change": -0.26466277040758257
+  },
+  {
+   "group": "deit3",
+   "run": "e1_deit3_small_f0",
+   "first": 87.05297438649285,
+   "notebook": 84.74417440688985,
+   "change": -2.3087999796029948
+  },
+  {
+   "group": "deit3",
+   "run": "e1_deit3_small_f1",
+   "first": 92.9451759873566,
+   "notebook": 91.95550821973096,
+   "change": -0.9896677676256473
+  },
+  {
+   "group": "deit3",
+   "run": "e1_deit3_small_f2",
+   "first": 85.03252499153072,
+   "notebook": 85.25911910193248,
+   "change": 0.2265941104017628
+  },
+  {
+   "group": "deit3",
+   "run": "e1_deit3_base_f0",
+   "first": 85.70668015222024,
+   "notebook": 87.54941628405749,
+   "change": 1.842736131837242
+  },
+  {
+   "group": "deit3",
+   "run": "e1_deit3_base_f1",
+   "first": 91.4427105474286,
+   "notebook": 90.38141311403443,
+   "change": -1.0612974333941736
+  },
+  {
+   "group": "deit3",
+   "run": "e1_deit3_base_f2",
+   "first": 87.67540774672031,
+   "notebook": 89.7066816020196,
+   "change": 2.0312738552992897
+  },
+  {
+   "group": "deit3",
+   "run": "e3_deit3_small_noaug_f0",
+   "first": 77.64175869259033,
+   "notebook": 76.2139691684176,
+   "change": -1.4277895241727236
+  },
+  {
+   "group": "deit3",
+   "run": "e3_deit3_small_noaug_f1",
+   "first": 86.12696050302799,
+   "notebook": 85.71335405171722,
+   "change": -0.4136064513107698
+  },
+  {
+   "group": "deit3",
+   "run": "e3_deit3_small_noaug_f2",
+   "first": 81.5468890195894,
+   "notebook": 79.61771445316677,
+   "change": -1.9291745664226312
+  },
+  {
+   "group": "deit3",
+   "run": "e3_deit3_small_noflip_f0",
+   "first": 87.62999622956278,
+   "notebook": 85.39495092462232,
+   "change": -2.2350453049404564
+  },
+  {
+   "group": "deit3",
+   "run": "e3_deit3_small_noflip_f1",
+   "first": 92.14878878995142,
+   "notebook": 90.40787241309745,
+   "change": -1.7409163768539742
+  },
+  {
+   "group": "deit3",
+   "run": "e3_deit3_small_noflip_f2",
+   "first": 88.38637964170648,
+   "notebook": 89.68504720117141,
+   "change": 1.2986675594649313
+  },
+  {
+   "group": "deit3",
+   "run": "e4_deit3_small_lr1e-4_f0",
+   "first": 87.7223114742098,
+   "notebook": 87.54814147727504,
+   "change": -0.17416999693476498
+  },
+  {
+   "group": "deit3",
+   "run": "e4_deit3_small_lr1e-4_f1",
+   "first": 87.9154612597069,
+   "notebook": 87.85966798303812,
+   "change": -0.05579327666877987
+  },
+  {
+   "group": "deit3",
+   "run": "e4_deit3_small_lr1e-4_f2",
+   "first": 84.74905183526275,
+   "notebook": 84.46281517614936,
+   "change": -0.2862366591133849
+  },
+  {
+   "group": "deit3",
+   "run": "e4_deit3_small_lr9e-4_f0",
+   "first": 82.62918724439571,
+   "notebook": 84.68920381745303,
+   "change": 2.060016573057325
+  },
+  {
+   "group": "deit3",
+   "run": "e4_deit3_small_lr9e-4_f1",
+   "first": 86.72755491195205,
+   "notebook": 88.13322425318219,
+   "change": 1.405669341230137
+  },
+  {
+   "group": "deit3",
+   "run": "e4_deit3_small_lr9e-4_f2",
+   "first": 83.9895855983498,
+   "notebook": 83.55744855425712,
+   "change": -0.43213704409268416
+  },
+  {
+   "group": "deit3",
+   "run": "e5_deit3_small_4drivers_f0",
+   "first": 79.73359616633174,
+   "notebook": 80.49815223503268,
+   "change": 0.7645560687009407
+  },
+  {
+   "group": "deit3",
+   "run": "e5_deit3_small_4drivers_f1",
+   "first": 77.52782610530886,
+   "notebook": 76.61473998971155,
+   "change": -0.9130861155973093
+  },
+  {
+   "group": "deit3",
+   "run": "e5_deit3_small_4drivers_f2",
+   "first": 72.45142217842972,
+   "notebook": 72.6640969020084,
+   "change": 0.21267472357867234
+  },
+  {
+   "group": "deit3",
+   "run": "e5_deit3_small_8drivers_f0",
+   "first": 81.12820248465509,
+   "notebook": 85.98161595051789,
+   "change": 4.8534134658628005
+  },
+  {
+   "group": "deit3",
+   "run": "e5_deit3_small_8drivers_f1",
+   "first": 88.11079582853723,
+   "notebook": 88.01470931676614,
+   "change": -0.09608651177109095
+  },
+  {
+   "group": "deit3",
+   "run": "e5_deit3_small_8drivers_f2",
+   "first": 88.84046790256107,
+   "notebook": 86.71281615128011,
+   "change": -2.1276517512809647
+  },
+  {
+   "group": "resnet50",
+   "run": "e1_resnet50_f0",
+   "first": 86.5824497530065,
+   "notebook": 86.5138612670637,
+   "change": -0.0685884859427972
+  },
+  {
+   "group": "resnet50",
+   "run": "e1_resnet50_f1",
+   "first": 87.75242619239121,
+   "notebook": 88.35137567724644,
+   "change": 0.5989494848552255
+  },
+  {
+   "group": "resnet50",
+   "run": "e1_resnet50_f2",
+   "first": 79.04089776487479,
+   "notebook": 76.2568629208743,
+   "change": -2.7840348440004874
+  },
+  {
+   "group": "light_cnn",
+   "run": "e1_mobilenetv3_large_f0",
+   "first": 79.81838256708988,
+   "notebook": 80.11987022663047,
+   "change": 0.30148765954058376
+  },
+  {
+   "group": "light_cnn",
+   "run": "e1_mobilenetv3_large_f1",
+   "first": 81.30108585089198,
+   "notebook": 81.67008897473904,
+   "change": 0.36900312384706524
+  },
+  {
+   "group": "light_cnn",
+   "run": "e1_mobilenetv3_large_f2",
+   "first": 76.50826952855596,
+   "notebook": 76.79452624200226,
+   "change": 0.2862567134463063
+  },
+  {
+   "group": "light_cnn",
+   "run": "e1_efficientnet_b0_f0",
+   "first": 74.12556018624407,
+   "notebook": 74.1622809195038,
+   "change": 0.03672073325972747
+  },
+  {
+   "group": "light_cnn",
+   "run": "e1_efficientnet_b0_f1",
+   "first": 81.17982054234375,
+   "notebook": 81.21990686866306,
+   "change": 0.04008632631931164
+  },
+  {
+   "group": "light_cnn",
+   "run": "e1_efficientnet_b0_f2",
+   "first": 71.84558431727154,
+   "notebook": 71.78737639271748,
+   "change": -0.05820792455406831
+  }
+ ]
+}

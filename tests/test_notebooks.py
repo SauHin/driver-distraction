@@ -21,6 +21,7 @@ matplotlib = pytest.importorskip("matplotlib")
 
 from ddd import REPO_ROOT  # noqa: E402
 from ddd.live import load_model  # noqa: E402
+from ddd.splits import driver_subset  # noqa: E402
 from ddd.train import run  # noqa: E402
 
 FULL = os.environ.get("FULL_NOTEBOOKS") == "1"
@@ -28,7 +29,7 @@ SPLIT = REPO_ROOT / "splits" / "statefarm_v2.json"
 CONFIGS = {p.stem: p for p in (REPO_ROOT / "configs").glob("*.json")}
 CONFIGS["r1_vit_s42"] = CONFIGS.pop("r1_vit")
 TRAINING = ["02_replikasi_r1", "03_baseline_b0", "04_e1_cnn", "05_e1_transformer", "06_e2_pretrained_weights", "07_e3_augmentasi",
-            "08_e4_learning_rate", "09_e5_jumlah_driver", "10_uji_seed_flip", "11_uji_seed_model", "12_model_final"]
+            "08_e4_learning_rate", "09_e5_jumlah_driver", "10_uji_seed_flip", "10b_uji_seed_driver", "11_uji_seed_model", "12_model_final"]
 
 # Smaller values for the test. The training steps stay the same.
 CHANGES = {"EPOCHS = 20": "EPOCHS = 3", "BATCH_SIZE = 128": "BATCH_SIZE = 8", 'DEVICE = "cuda"': 'DEVICE = "cpu"',
@@ -68,6 +69,7 @@ def small_models(monkeypatch):
 
     monkeypatch.setattr(timm, "create_model", create)
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)  # `ddd` then uses the CPU too
+    monkeypatch.setattr("ddd.train.driver_subset", lambda drivers, k, seed: driver_subset(drivers, k, 42))  # decision P36
     matplotlib.use("Agg")
     yield
     torch.use_deterministic_algorithms(False)  # the notebooks turn this on
