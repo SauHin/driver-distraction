@@ -740,6 +740,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `09_e5_jumlah_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 76.59 with 4 training drivers, and 86.90 with 8. | 76.57 and 86.03. |
 | `10_uji_seed_flip` | 2026-12-24. | Mean macro F1 of DeiT-III Small over 3 seeds: 87.44 with the flip, and 87.85 with no flip. | None. The first runs used seed 42 only. |
 | `10b_uji_seed_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip over 3 seeds: 86.17 with 8 training drivers, and 87.85 with 12. | None. The first runs used seed 42 only. |
+| `11_uji_seed_model` | 2026-12-25. | Mean macro F1 over 3 seeds: DeiT-III Small 87.44, and DeiT-III Base 88.32. | None. The first runs used seed 42 only. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -833,6 +834,22 @@ Notebook 10b gives a higher score with 12 training drivers than with 8, for each
 - With 12 drivers, the 15899 images have 262 fewer errors in the mean of the seeds. Driver p072 has 346 images and gives 75 of them.
 - The left and right hand pairs give 28, 9, and 11 errors with 8 drivers, and 1, 0, and 3 errors with 12 drivers.
 - No decision changes, because the final model trains on all 18 development drivers.
+
+Notebook 11 gives no clear difference between DeiT-III Small and DeiT-III Base:
+
+- Over the seeds 42, 43, and 44, the mean macro F1 is 88.32 with Base and 87.44 with Small. The gap is 0.87 points.
+- The standard deviation between the seeds is 1.20 points with Base and 1.35 points with Small. Thus the gap is smaller than this spread.
+- Base is 1.89 points higher with seed 42 and 2.63 points higher with seed 43. With seed 44, it is 1.90 points lower.
+- With an equal seed and fold, Base is higher in 4 of 9 pairs.
+- Thus both models count as equal, and the smaller and faster model wins (decision P34). This model is DeiT-III Small.
+- DeiT-III Small has 21.68 million parameters and 18.52 frames per second on the CPU of the laptop. Base has 85.82 million and 5.89.
+- The final model does not change (decision P32). Its reasons are the size and the speed, not the score.
+- The report must give the higher mean of Base too. It must not say that Small has the higher score.
+- One driver gives a large part of this gap. Driver p072 has a mean accuracy of 48.07 with Small and 73.80 with Base.
+- With Base, the 15899 images have 157 fewer errors in the mean of the seeds. Driver p072 has 346 images and gives 89 of them.
+- The missed distracted images are 461, 507, and 323 with Base, and 496, 359, and 428 with Small. The means are 430 and 428.
+- The false alarms are 153, 313, and 546 with Base, and 282, 503, and 300 with Small. The means are 337 and 362.
+- All runs on the development folds are complete. Only notebook 12 is left, with the final model.
 
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
