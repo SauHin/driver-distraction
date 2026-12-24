@@ -733,6 +733,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `06_e2_pretrained_weights` | 2026-12-24. | Mean macro F1 with random weights: DeiT-III Small 12.83, MobileNetV3-Large 42.91. | 8.85 and 40.87. |
 | `07_e3_augmentasi` | 2026-12-24. | Mean macro F1 of DeiT-III Small: no augmentation 80.52, the paper set with no flip 88.50. | 81.77 and 89.39. |
 | `08_e4_learning_rate` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 86.62 with the learning rate 0.0001, and 85.46 with 0.0009. | 86.80 and 84.45. |
+| `09_e5_jumlah_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip: 76.59 with 4 training drivers, and 86.90 with 8. | 76.57 and 86.03. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -787,6 +788,17 @@ Notebook 08 gives the same answer to E4, because the learning rate 0.0003 has th
 - E4 gets no more seeds, because both gaps are above the limit of decision D62. The gap of 0.0001 is only 0.11 points above this limit.
 - The owner selected the limit before the run. Thus the AI did not change it after the result.
 
+Notebook 09 gives the same order in E5, because more training drivers give a higher score again:
+
+- From 4 to 8 drivers, the macro F1 rises by 10.31 points. From 8 to 12 drivers, it rises by 1.59 points.
+- In the first runs, it rose by 9.46 and 3.36 points.
+- With 4 drivers, the score is worse than with 12 drivers in each fold, as before.
+- With 8 drivers, the score is 0.59 points better in fold 0, and it is worse in the folds 1 and 2. In the first runs, it was better in fold 2 only.
+- Fold 0 with 8 drivers rises by 4.85 points, from 81.13 to 85.98. This is the largest change of one run with ImageNet weights so far.
+- In this fold, the config, the images, and the learning rate of each epoch are equal in both runs. The loss of epoch 0 differs by 0.0000003.
+- The value of 8 drivers gets the seeds 43 and 44, because its gap to 12 drivers is below the limit of decision D62.
+- The report says that the score rises by 3.36 points from 8 to 12 drivers. It must wait for the mean of the 3 seeds.
+
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
 - The mean change of the 10 DeiT-III pairs is -0.03 points. Thus the notebooks do not move the scores to one side.
@@ -801,7 +813,8 @@ The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an e
 - The reference run of notebook 07 has the mean macro F1 88.50. Thus a value of E4 or E5 from 86.74 to 90.25 gets more seeds.
 - In the first runs, the learning rate 0.0001 has 86.80. This is inside the range, so notebook 08 can lead to one more notebook.
 - The three other values of the first runs are outside the range: 84.45, 76.57, and 86.03.
-- Notebook 08 gives 86.62 for the learning rate 0.0001. This is outside the range. The two values of E5 are still open.
+- Notebook 08 gives 86.62 for the learning rate 0.0001. This is outside the range.
+- Notebook 09 gives 76.59 for 4 drivers, outside the range, and 86.90 for 8 drivers, inside the range. Thus only the 8 drivers get more seeds.
 - If a value needs more seeds, one more notebook trains them. It runs after notebook 10, because it reads the seeds 43 and 44 of the reference run there.
 
 If the last check fails, the owner presses "Run all" one time for each notebook. The AI reads the progress from the Drive folder.
