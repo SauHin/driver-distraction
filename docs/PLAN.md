@@ -741,6 +741,7 @@ The owner runs the notebooks of step 3 one at a time. After each notebook, `data
 | `10_uji_seed_flip` | 2026-12-24. | Mean macro F1 of DeiT-III Small over 3 seeds: 87.44 with the flip, and 87.85 with no flip. | None. The first runs used seed 42 only. |
 | `10b_uji_seed_driver` | 2026-12-24. | Mean macro F1 of DeiT-III Small with no flip over 3 seeds: 86.17 with 8 training drivers, and 87.85 with 12. | None. The first runs used seed 42 only. |
 | `11_uji_seed_model` | 2026-12-25. | Mean macro F1 over 3 seeds: DeiT-III Small 87.44, and DeiT-III Base 88.32. | None. The first runs used seed 42 only. |
+| `12_model_final` | 2026-12-25. | Test drivers: accuracy 92.05, class-mean accuracy 91.62, and macro F1 91.43. | 91.97, 91.55, and 91.30. |
 
 Two results of notebook 03 differ from the first run, with no change of a decision:
 
@@ -849,7 +850,25 @@ Notebook 11 gives no clear difference between DeiT-III Small and DeiT-III Base:
 - With Base, the 15899 images have 157 fewer errors in the mean of the seeds. Driver p072 has 346 images and gives 89 of them.
 - The missed distracted images are 461, 507, and 323 with Base, and 496, 359, and 428 with Small. The means are 430 and 428.
 - The false alarms are 153, 313, and 546 with Base, and 282, 503, and 300 with Small. The means are 337 and 362.
-- All runs on the development folds are complete. Only notebook 12 is left, with the final model.
+- With this notebook, all runs on the development folds are complete.
+
+Notebook 12 gives almost the same test scores as the first run of the final model:
+
+- The accuracy is 92.05, the class-mean accuracy is 91.62, and the macro F1 is 91.43. Each score rises by 0.13 points or less.
+- Single drivers change more. Driver p050 rises by 6.71 points, and driver p012 falls by 3.16 points.
+- The final model has 1.26 points more accuracy than R1 of notebook 02. In the first runs, the difference was 2.51 points.
+- The paired bootstrap gives a 95 percent interval from -1.01 to 4.02 points for this difference. The first interval was from -1.02 to 6.08.
+- The final model is higher in 84.2 percent of the bootstrap samples. In the first runs, it was higher in 91.7 percent.
+- Thus 8 test drivers again do not show that the final model is better than R1. The report already says this.
+- The final model is higher on 6 of the 8 test drivers, as before. Driver p075 gives 78 of its 82 additional correct images.
+- The classes `c9`, `c8`, and `c0` have the lowest F1 again, with 69.78, 81.71, and 81.94.
+- The model misses 179 distracted images, and 159 of them are `c9`. The first run missed 163, with 134 of `c9`.
+- The false alarms are 97, and the first run had 93.
+- Brightness, contrast, blur, and noise lower the macro F1 by 1.21 points at most. In the first run, the largest loss was 1.66 points.
+- A cover of 30 percent lowers the macro F1 to 47.63 and the status recall to 82.92. The first run had 47.24 and 88.18.
+- Thus the report must change its statement that the status recall stays at 88.18 or more.
+- The file `runs_notebook/test_access_log.csv` has two rows: R1 and the final model. Each model opened the test drivers one time (decision D55).
+- All notebooks are complete. The next steps are the steps 4 to 7 of this section.
 
 The file `results/notebooks/run_spread.json` compares 19 pairs of runs with an equal config, seed, and fold:
 
